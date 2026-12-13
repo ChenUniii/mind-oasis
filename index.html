@@ -63,7 +63,7 @@
 
       <!-- 📔 頁面 1：情緒日記 -->
       <section id="checkin" class="page">
-        <button class="back-btn" data-go="home">‹ 返回首頁</button>
+        
         <div class="page-header">
           <h2>今日情緒日記</h2>
           <p class="subtitle">這裡很安全，把想說的話都留在紙上吧。</p>
@@ -94,31 +94,93 @@
         <div id="ai-response" class="card hidden"></div>
       </section>
 
-      <!-- 🎨 頁面 2：曼陀羅繪畫 -->
+      <!-- 🎨 頁面 2：繪畫療癒小館（先選模式，再進入遊戲） -->
       <section id="mandala" class="page">
         <button class="back-btn" data-go="home">‹ 返回首頁</button>
-        <div class="page-header">
-          <h2>曼陀羅靜心畫布</h2>
-          <p class="subtitle">不用會畫畫，隨意滑動就能綻放專屬於你的圖騰。</p>
+
+        <!-- 步驟 A：繪畫模式選擇大廳 -->
+        <div id="art-lobby">
+          <div class="page-header">
+            <h2>繪畫療癒小館</h2>
+            <p class="subtitle">選一種今天想玩的舒壓畫布，不用會畫畫也能享受色彩。</p>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-card card-art" data-art-mode="mandala">
+              <div class="feature-emoji">🌸</div>
+              <div class="feature-info">
+                <h4>對稱曼陀羅</h4>
+                <p>多軸鏡像發光畫筆，隨手一畫就能綻放對稱花紋</p>
+              </div>
+              <span class="arrow">›</span>
+            </div>
+
+            <div class="feature-card card-diary" data-art-mode="coloring">
+              <div class="feature-emoji">🖍️</div>
+              <div class="feature-info">
+                <h4>療癒魔法填色</h4>
+                <p>挑選溫柔色票，輕點區塊為可愛插畫填上好心情</p>
+              </div>
+              <span class="arrow">›</span>
+            </div>
+
+            <div class="feature-card card-sound" data-art-mode="starlight">
+              <div class="feature-emoji">✨</div>
+              <div class="feature-info">
+                <h4>星空流光塗鴉</h4>
+                <p>在夜空中灑下會閃爍呼吸的漸層星塵與光軌</p>
+              </div>
+              <span class="arrow">›</span>
+            </div>
+          </div>
         </div>
 
-        <div class="controls">
-          <label class="control-pill">畫筆顏色：<input type="color" id="brush-color" value="#7fb069" /></label>
-          <label class="control-pill">對稱軸數：
-            <select id="symmetry-count">
-              <option value="6">6 軸</option>
-              <option value="8" selected>8 軸</option>
-              <option value="12">12 軸</option>
-            </select>
-          </label>
-          <button id="clear-canvas" class="secondary-btn">🍃 釋放並清空</button>
+        <!-- 步驟 B：實際畫布遊戲舞台（點選卡片後才顯示） -->
+        <div id="art-stage" class="hidden">
+          <div class="stage-topbar">
+            <button id="back-to-art-lobby" class="secondary-btn">‹ 切換其他畫法</button>
+            <span id="current-art-title" class="stage-title">🌸 對稱曼陀羅</span>
+          </div>
+
+          <!-- 共用療癒調色盤 + 模式專屬控制項 -->
+          <div class="controls">
+            <div class="palette-row" id="preset-colors">
+              <button class="swatch active" data-color="#7fb069" style="background:#7fb069" title="森林綠"></button>
+              <button class="swatch" data-color="#f4a261" style="background:#f4a261" title="暖橘杏"></button>
+              <button class="swatch" data-color="#e76f51" style="background:#e76f51" title="珊瑚粉"></button>
+              <button class="swatch" data-color="#8ecae6" style="background:#8ecae6" title="晴空藍"></button>
+              <button class="swatch" data-color="#cdb4db" style="background:#cdb4db" title="薰衣草"></button>
+              <button class="swatch" data-color="#ffe66d" style="background:#ffe66d" title="星光黃"></button>
+              <label class="control-pill" title="自訂顏色">🎨 <input type="color" id="brush-color" value="#7fb069" /></label>
+            </div>
+
+            <!-- 曼陀羅專屬控制 -->
+            <label class="control-pill mode-opt" data-for="mandala">對稱軸：
+              <select id="symmetry-count">
+                <option value="6">6 軸</option>
+                <option value="8" selected>8 軸</option>
+                <option value="12">12 軸</option>
+              </select>
+            </label>
+
+            <!-- 填色遊戲專屬控制 -->
+            <label class="control-pill mode-opt hidden" data-for="coloring">圖案：
+              <select id="coloring-template">
+                <option value="plant">🌱 療癒小盆栽</option>
+                <option value="moon">🌙 雲朵與彎月</option>
+              </select>
+            </label>
+
+            <button id="clear-canvas" class="secondary-btn">🍃 重置畫布</button>
+          </div>
+
+          <canvas id="mandala-canvas"></canvas>
         </div>
-        <canvas id="mandala-canvas" width="500" height="500"></canvas>
       </section>
 
       <!-- 🎵 頁面 3：聲景混音 -->
       <section id="sound" class="page">
-        <button class="back-btn" data-go="home">‹ 返回首頁</button>
+        
         <div class="page-header">
           <h2>療癒和弦與聲景混音</h2>
           <p class="subtitle">戴上耳機，為現在的心情調一杯聲音特調。</p>
@@ -128,7 +190,7 @@
 
       <!-- 📊 頁面 4：療癒追蹤 -->
       <section id="dashboard" class="page">
-        <button class="back-btn" data-go="home">‹ 返回首頁</button>
+        
         <div class="page-header">
           <h2>情緒與舒壓足跡</h2>
           <p class="subtitle">每一次停下來照顧自己，都值得被記錄。</p>
@@ -163,6 +225,6 @@
   </div>
 
   <script src="app.js"></script>
-  <script src="games.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
