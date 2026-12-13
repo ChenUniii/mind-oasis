@@ -1,10 +1,13 @@
 // ==========================================
-// 頁面切換與「舒壓角落」三子分頁聯動
+// 頁面切換與各分頁初始化聯動
 // ==========================================
+let diarySessionUnlocked = false;
+
 function switchRelaxTab(tabName) {
   const panels = {
     art: document.getElementById('relax-art-panel'),
     sound: document.getElementById('relax-sound-panel'),
+    pomodoro: document.getElementById('relax-pomodoro-panel'),
     squishy: document.getElementById('relax-squishy-panel')
   };
 
@@ -15,6 +18,10 @@ function switchRelaxTab(tabName) {
   Object.entries(panels).forEach(([key, el]) => {
     if (el) el.classList.toggle('hidden', key !== tabName);
   });
+
+  if (tabName === 'squishy') {
+    showSquishyLobby();
+  }
 }
 
 document.querySelectorAll('.relax-tab').forEach(btn => {
@@ -22,6 +29,10 @@ document.querySelectorAll('.relax-tab').forEach(btn => {
 });
 
 function navigateTo(targetId, relaxTab = null) {
+  if (targetId !== 'checkin') {
+    diarySessionUnlocked = false;
+  }
+
   document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
   const targetPage = document.getElementById(targetId);
   if (targetPage) targetPage.classList.add('active');
@@ -32,15 +43,22 @@ function navigateTo(targetId, relaxTab = null) {
 
   if (targetId === 'home') {
     renderHomeMemories();
-    renderFutureLetters();
+    updateQuoteBookmarkBtnUI();
   }
 
   if (targetId === 'checkin') {
-    showCalendarView();
+    checkDiaryLockState();
   }
 
   if (targetId === 'relax-corner' && relaxTab) {
     switchRelaxTab(relaxTab);
+  }
+
+  if (targetId === 'dashboard') {
+    renderStressDashboard();
+    renderPinSettingsUI();
+    renderFutureLetters();
+    renderBookmarksPanel();
   }
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -88,7 +106,7 @@ function escapeHTML(str) {
 }
 
 // ==========================================
-// 首頁 1：一日一鼓勵語錄卡
+// 首頁 1：頂部橫幅內嵌「一日一鼓勵」＋ 收藏語錄
 // ==========================================
 const DAILY_QUOTES = [
   { text: '你不需要隨時都保持發光，偶爾當一顆安靜休息的星星也很好。', tag: '自我接納' },
@@ -106,16 +124,31 @@ const DAILY_QUOTES = [
 const quoteTextEl = document.getElementById('daily-encouragement-text');
 const quoteTagEl = document.getElementById('daily-encouragement-tag');
 const refreshQuoteBtn = document.getElementById('refresh-daily-quote-btn');
-const copyQuoteBtn = document.getElementById('copy-quote-btn');
+const bookmarkQuoteBtn = document.getElementById('bookmark-quote-btn');
 
 const daySeed = Math.floor(Date.now() / 86400000);
 let currentQuoteIdx = daySeed % DAILY_QUOTES.length;
+
+function getSavedQuotes() {
+  return JSON.parse(localStorage.getItem('mindOasis_savedQuotes') || '[]');
+}
+
+function updateQuoteBookmarkBtnUI() {
+  if (!bookmarkQuoteBtn) return;
+  const current = DAILY_QUOTES[currentQuoteIdx];
+  const saved = getSavedQuotes();
+  const isSaved = saved.some(q => q.text === current.text);
+  const labelSpan = bookmarkQuoteBtn.querySelector('span');
+  bookmarkQuoteBtn.classList.toggle('is-saved', isSaved);
+  if (labelSpan) labelSpan.textContent = isSaved ? '已收藏' : '收藏';
+}
 
 function renderDailyQuote() {
   if (!quoteTextEl) return;
   const item = DAILY_QUOTES[currentQuoteIdx];
   quoteTextEl.textContent = item.text;
-  if (quoteTagEl) quoteTagEl.textContent = `今日主題 · ${item.tag}`;
+  if (quoteTagEl) quoteTagEl.textContent = `每日鼓勵 · ${item.tag}`;
+  updateQuoteBookmarkBtnUI();
 }
 
 if (refreshQuoteBtn) {
@@ -125,21 +158,30 @@ if (refreshQuoteBtn) {
   });
 }
 
-if (copyQuoteBtn && quoteTextEl) {
-  copyQuoteBtn.addEventListener('click', () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(quoteTextEl.textContent).catch(() => {});
+if (bookmarkQuoteBtn) {
+  bookmarkQuoteBtn.addEventListener('click', () => {
+    const current = DAILY_QUOTES[currentQuoteIdx];
+    let saved = getSavedQuotes();
+    const existsIdx = saved.findIndex(q => q.text === current.text);
+    if (existsIdx !== -1) {
+      saved.splice(existsIdx, 1);
+    } else {
+      saved.unshift({
+        id: Date.now(),
+        text: current.text,
+        tag: current.tag,
+        savedDate: getLocalDateKey(new Date())
+      });
     }
-    const orig = copyQuoteBtn.textContent;
-    copyQuoteBtn.textContent = '已收進心裡';
-    setTimeout(() => { copyQuoteBtn.textContent = orig; }, 1600);
+    localStorage.setItem('mindOasis_savedQuotes', JSON.stringify(saved));
+    updateQuoteBookmarkBtnUI();
   });
 }
 
 renderDailyQuote();
 
 // ==========================================
-// 首頁 2：每日溫柔小任務（Micro-Care Check-in）
+// 首頁 2：每日溫柔小任務（一日 1 個任務 ＋ 可隨時換一個）
 // ==========================================
 const MICRO_TASK_POOL = [
   '慢慢喝完一杯溫開水，感受喉嚨與身體被滋潤',
@@ -155,205 +197,62 @@ const MICRO_TASK_POOL = [
 ];
 
 const tasksListEl = document.getElementById('daily-tasks-list');
-const tasksProgressEl = document.getElementById('tasks-progress-text');
 const refreshTasksBtn = document.getElementById('refresh-tasks-btn');
 
-function getDailyTasksState() {
+function getDailyTaskState() {
   const todayKey = getLocalDateKey(new Date());
-  const saved = JSON.parse(localStorage.getItem('mindOasis_dailyTasks') || 'null');
-  if (saved && saved.dateKey === todayKey && Array.isArray(saved.items)) {
+  const saved = JSON.parse(localStorage.getItem('mindOasis_singleTask') || 'null');
+  if (saved && saved.dateKey === todayKey && typeof saved.text === 'string') {
     return saved;
   }
-  // 產生今日全新的 3 件小任務
-  const shuffled = [...MICRO_TASK_POOL].sort(() => Math.random() - 0.5);
+  const randomIdx = Math.floor(Math.random() * MICRO_TASK_POOL.length);
   const fresh = {
     dateKey: todayKey,
-    items: shuffled.slice(0, 3).map(text => ({ text, done: false }))
+    text: MICRO_TASK_POOL[randomIdx],
+    done: false
   };
-  localStorage.setItem('mindOasis_dailyTasks', JSON.stringify(fresh));
+  localStorage.setItem('mindOasis_singleTask', JSON.stringify(fresh));
   return fresh;
 }
 
-function renderDailyTasks() {
+function renderDailyTask() {
   if (!tasksListEl) return;
-  const state = getDailyTasksState();
-  const doneCount = state.items.filter(t => t.done).length;
+  const task = getDailyTaskState();
 
-  tasksListEl.innerHTML = state.items.map((task, idx) => `
-    <label class="micro-task-item ${task.done ? 'completed' : ''}">
-      <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleDailyTask(${idx})" />
+  tasksListEl.innerHTML = `
+    <label class="micro-task-item single ${task.done ? 'completed' : ''}">
+      <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleDailyTask()" />
       <span class="task-custom-check"></span>
       <span class="task-text">${escapeHTML(task.text)}</span>
+      <span class="task-status-badge">${task.done ? '已完成' : '點擊完成'}</span>
     </label>
-  `).join('');
-
-  if (tasksProgressEl) {
-    tasksProgressEl.textContent = doneCount === state.items.length
-      ? '今日 3 件微照顧全部完成，給自己一個大大的擁抱'
-      : `今日已完成 ${doneCount} / ${state.items.length} 件微照顧`;
-  }
+  `;
 }
 
-window.toggleDailyTask = function(index) {
-  const state = getDailyTasksState();
-  if (state.items[index]) {
-    state.items[index].done = !state.items[index].done;
-    localStorage.setItem('mindOasis_dailyTasks', JSON.stringify(state));
-    renderDailyTasks();
-  }
+window.toggleDailyTask = function() {
+  const task = getDailyTaskState();
+  task.done = !task.done;
+  localStorage.setItem('mindOasis_singleTask', JSON.stringify(task));
+  renderDailyTask();
 };
 
 if (refreshTasksBtn) {
   refreshTasksBtn.addEventListener('click', () => {
     const todayKey = getLocalDateKey(new Date());
-    const shuffled = [...MICRO_TASK_POOL].sort(() => Math.random() - 0.5);
+    const current = getDailyTaskState();
+    const candidates = MICRO_TASK_POOL.filter(t => t !== current.text);
+    const nextText = candidates[Math.floor(Math.random() * candidates.length)];
     const fresh = {
       dateKey: todayKey,
-      items: shuffled.slice(0, 3).map(text => ({ text, done: false }))
+      text: nextText,
+      done: false
     };
-    localStorage.setItem('mindOasis_dailyTasks', JSON.stringify(fresh));
-    renderDailyTasks();
+    localStorage.setItem('mindOasis_singleTask', JSON.stringify(fresh));
+    renderDailyTask();
   });
 }
 
-renderDailyTasks();
-
-// ==========================================
-// 首頁 3：未來信時間膠囊（未到期封印倒數，到期可拆封）
-// ==========================================
-const toggleLetterFormBtn = document.getElementById('toggle-letter-form-btn');
-const futureComposer = document.getElementById('future-letter-composer');
-const futureUnlockInput = document.getElementById('future-unlock-date');
-const futureLetterInput = document.getElementById('future-letter-input');
-const cancelLetterBtn = document.getElementById('cancel-letter-btn');
-const sealLetterBtn = document.getElementById('seal-letter-btn');
-const futureLettersListEl = document.getElementById('future-letters-list');
-
-function getFutureLetters() {
-  return JSON.parse(localStorage.getItem('mindOasis_futureLetters') || '[]');
-}
-
-if (toggleLetterFormBtn && futureComposer) {
-  toggleLetterFormBtn.addEventListener('click', () => {
-    futureComposer.classList.toggle('hidden');
-    if (!futureComposer.classList.contains('hidden') && futureUnlockInput && !futureUnlockInput.value) {
-      // 預設為 7 天後
-      const nextWeek = new Date(Date.now() + 7 * 86400000);
-      futureUnlockInput.value = getLocalDateKey(nextWeek);
-    }
-  });
-}
-
-if (cancelLetterBtn && futureComposer) {
-  cancelLetterBtn.addEventListener('click', () => {
-    futureComposer.classList.add('hidden');
-  });
-}
-
-if (sealLetterBtn && futureLetterInput && futureUnlockInput) {
-  sealLetterBtn.addEventListener('click', () => {
-    const content = futureLetterInput.value.trim();
-    const unlockDate = futureUnlockInput.value;
-    if (!content) {
-      alert('先寫幾句想對未來自己說的話吧');
-      return;
-    }
-    if (!unlockDate) {
-      alert('請選擇預計拆封的日期');
-      return;
-    }
-
-    const letters = getFutureLetters();
-    letters.unshift({
-      id: Date.now(),
-      createdDate: getLocalDateKey(new Date()),
-      unlockDate,
-      content,
-      opened: false
-    });
-
-    localStorage.setItem('mindOasis_futureLetters', JSON.stringify(letters));
-    futureLetterInput.value = '';
-    futureComposer.classList.add('hidden');
-    renderFutureLetters();
-  });
-}
-
-window.openFutureLetter = function(id) {
-  const letters = getFutureLetters();
-  const target = letters.find(l => l.id === id);
-  if (!target) return;
-  target.opened = true;
-  localStorage.setItem('mindOasis_futureLetters', JSON.stringify(letters));
-  renderFutureLetters();
-};
-
-window.deleteFutureLetter = function(id) {
-  if (!confirm('確定要移除這封未來信嗎？')) return;
-  const updated = getFutureLetters().filter(l => l.id !== id);
-  localStorage.setItem('mindOasis_futureLetters', JSON.stringify(updated));
-  renderFutureLetters();
-};
-
-function renderFutureLetters() {
-  if (!futureLettersListEl) return;
-  const letters = getFutureLetters();
-  const todayKey = getLocalDateKey(new Date());
-
-  if (letters.length === 0) {
-    futureLettersListEl.innerHTML = `
-      <div class="future-empty-hint">
-        還沒有封存任何未來信。寫一段話給下個月或期末考後的自己，讓時間替你保管這份心意。
-      </div>
-    `;
-    return;
-  }
-
-  futureLettersListEl.innerHTML = letters.map(item => {
-    const isUnlocked = todayKey >= item.unlockDate;
-
-    if (!isUnlocked) {
-      // 尚未到期：顯示封印倒數狀態
-      const diffDays = Math.max(1, Math.ceil((new Date(item.unlockDate) - new Date(todayKey)) / 86400000));
-      return `
-        <div class="capsule-item locked">
-          <div class="capsule-top">
-            <span class="capsule-status-tag">封印中 · 還有 ${diffDays} 天解鎖</span>
-            <button type="button" class="diary-delete-btn" onclick="deleteFutureLetter(${item.id})" title="刪除">✕</button>
-          </div>
-          <p class="capsule-meta">寫於 ${escapeHTML(item.createdDate)}，將於 <strong>${escapeHTML(item.unlockDate)}</strong> 準時送達</p>
-        </div>
-      `;
-    }
-
-    if (!item.opened) {
-      // 已到期但尚未拆封
-      return `
-        <div class="capsule-item ready">
-          <div class="capsule-top">
-            <span class="capsule-status-tag ready">已送達 · 時間膠囊可拆封</span>
-            <button type="button" class="diary-delete-btn" onclick="deleteFutureLetter(${item.id})" title="刪除">✕</button>
-          </div>
-          <p class="capsule-meta">來自 ${escapeHTML(item.createdDate)} 的你寄來了一封信</p>
-          <button type="button" class="primary-btn" style="padding: 0.36rem 0.9rem; font-size: 0.8rem; margin-top: 0.45rem;" onclick="openFutureLetter(${item.id})">拆開這封信</button>
-        </div>
-      `;
-    }
-
-    // 已拆封閱讀
-    return `
-      <div class="capsule-item opened">
-        <div class="capsule-top">
-          <span class="capsule-status-tag">來自 ${escapeHTML(item.createdDate)} 的信</span>
-          <button type="button" class="diary-delete-btn" onclick="deleteFutureLetter(${item.id})" title="刪除">✕</button>
-        </div>
-        <p class="capsule-letter-body">${escapeHTML(item.content)}</p>
-      </div>
-    `;
-  }).join('');
-}
-
-renderFutureLetters();
+renderDailyTask();
 
 // ==========================================
 // 獨立 AI 樹洞陪聊分頁
@@ -508,11 +407,11 @@ async function discussDiaryWithAI(entry) {
   checkSensitiveWords(entry.text);
 
   const tagsText = (entry.tags && entry.tags.length > 0) ? entry.tags.join('、') : '未標記';
-  const userDisplay = `想跟你聊聊我 ${entry.dateKey} 的這篇日記（緊繃度 ${entry.stress}/10，標籤：${tagsText}）：\n「${entry.text}」`;
+  const userDisplay = `想跟你聊聊我 ${entry.dateKey} 的這篇日記（心情指數 ${entry.stress}/10，標籤：${tagsText}）：\n「${entry.text}」`;
   appendBubble('user', userDisplay);
 
   const structuredPrompt = `
-使用者分享了一篇 ${entry.dateKey} 的情緒日記，緊繃指數為 ${entry.stress}/10，心情標籤為：【${tagsText}】，內容如下：
+使用者分享了一篇 ${entry.dateKey} 的情緒日記，今日心情指數為 ${entry.stress}/10（1分低落、10分晴朗輕盈），心情標籤為：【${tagsText}】，內容如下：
 「${entry.text}」
 
 請嚴格回傳以下 JSON 格式（不要加 Markdown 標記，且不要使用 Emoji）：
@@ -616,7 +515,57 @@ if (closeChatCrisisBtn && chatCrisisBanner) {
 }
 
 // ==========================================
-// 多選情緒標籤互動（預設 ＋ 自訂新增）
+// 日記密碼鎖驗證邏輯
+// ==========================================
+const lockScreen = document.getElementById('diary-lock-screen');
+const unlockedContent = document.getElementById('diary-unlocked-content');
+const unlockInput = document.getElementById('diary-unlock-input');
+const unlockBtn = document.getElementById('diary-unlock-btn');
+const lockErrorMsg = document.getElementById('diary-lock-error');
+
+function getDiaryPin() {
+  return localStorage.getItem('mindOasis_diaryPin') || '';
+}
+
+function checkDiaryLockState() {
+  const savedPin = getDiaryPin();
+  if (!savedPin || diarySessionUnlocked) {
+    if (lockScreen) lockScreen.classList.add('hidden');
+    if (unlockedContent) unlockedContent.classList.remove('hidden');
+    showCalendarView();
+  } else {
+    if (lockScreen) lockScreen.classList.remove('hidden');
+    if (unlockedContent) unlockedContent.classList.add('hidden');
+    if (unlockInput) {
+      unlockInput.value = '';
+      setTimeout(() => unlockInput.focus(), 80);
+    }
+    if (lockErrorMsg) lockErrorMsg.classList.add('hidden');
+  }
+}
+
+function attemptUnlockDiary() {
+  const savedPin = getDiaryPin();
+  if (!unlockInput) return;
+  if (unlockInput.value.trim() === savedPin) {
+    diarySessionUnlocked = true;
+    checkDiaryLockState();
+  } else {
+    if (lockErrorMsg) lockErrorMsg.classList.remove('hidden');
+    unlockInput.value = '';
+    unlockInput.focus();
+  }
+}
+
+if (unlockBtn) unlockBtn.addEventListener('click', attemptUnlockDiary);
+if (unlockInput) {
+  unlockInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') attemptUnlockDiary();
+  });
+}
+
+// ==========================================
+// 多選情緒標籤互動
 // ==========================================
 const tagsContainer = document.getElementById('mood-tags-container');
 const customMoodInput = document.getElementById('custom-mood-input');
@@ -694,36 +643,59 @@ if (addMoodTagBtn && customMoodInput) {
 }
 
 // ==========================================
-// 多張日記照片上傳、輕量壓縮與「顯示於首頁回顧」設定
+// 多張日記照片上傳 ＋ 逐張選擇「是否加入首頁微光回憶」
 // ==========================================
 const MAX_PHOTOS_PER_ENTRY = 10;
 const photoInput = document.getElementById('diary-photo-input');
 const photoSection = document.getElementById('diary-photo-section');
 const photoPreviewGrid = document.getElementById('diary-photo-preview-grid');
-const pinToHomeCheckbox = document.getElementById('pin-to-home-checkbox');
-let currentPhotos = [];
+let currentPhotoItems = [];
+
+function normalizeEntryPhotos(item) {
+  if (Array.isArray(item.photoItems)) {
+    return item.photoItems.map(p => ({ src: p.src, inMemory: Boolean(p.inMemory) }));
+  }
+  if (Array.isArray(item.photos)) {
+    return item.photos.map(src => ({ src, inMemory: Boolean(item.showOnHome) }));
+  }
+  if (item.photo) {
+    return [{ src: item.photo, inMemory: Boolean(item.showOnHome) }];
+  }
+  return [];
+}
 
 function renderPhotoPreviews() {
   if (!photoPreviewGrid || !photoSection) return;
-  if (currentPhotos.length === 0) {
+  if (currentPhotoItems.length === 0) {
     photoPreviewGrid.innerHTML = '';
     photoSection.classList.add('hidden');
-    if (pinToHomeCheckbox) pinToHomeCheckbox.checked = false;
     if (photoInput) photoInput.value = '';
     return;
   }
 
   photoSection.classList.remove('hidden');
-  photoPreviewGrid.innerHTML = currentPhotos.map((src, idx) => `
-    <div class="photo-thumb-item">
-      <img src="${src}" alt="照片 ${idx + 1}" />
-      <button type="button" class="remove-photo-btn" onclick="removePhotoAt(${idx})" title="移除這張照片">✕</button>
+  photoPreviewGrid.innerHTML = currentPhotoItems.map((p, idx) => `
+    <div class="photo-thumb-card ${p.inMemory ? 'is-pinned' : ''}">
+      <div class="photo-thumb-item">
+        <img src="${p.src}" alt="照片 ${idx + 1}" />
+        <button type="button" class="remove-photo-btn" onclick="removePhotoAt(${idx})" title="移除這張照片">✕</button>
+      </div>
+      <button type="button" class="toggle-memory-btn ${p.inMemory ? 'active' : ''}" onclick="togglePhotoMemoryAt(${idx})">
+        ${p.inMemory ? '已加入微光回憶' : '＋ 加入微光回憶'}
+      </button>
     </div>
   `).join('');
 }
 
+window.togglePhotoMemoryAt = function(index) {
+  if (currentPhotoItems[index]) {
+    currentPhotoItems[index].inMemory = !currentPhotoItems[index].inMemory;
+    renderPhotoPreviews();
+  }
+};
+
 window.removePhotoAt = function(index) {
-  currentPhotos.splice(index, 1);
+  currentPhotoItems.splice(index, 1);
   renderPhotoPreviews();
 };
 
@@ -733,14 +705,14 @@ function compressImageFile(file) {
     reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
-        const maxW = 520;
+        const maxW = 640;
         const scale = img.width > maxW ? maxW / img.width : 1;
         const canvas = document.createElement('canvas');
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.68));
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
       };
       img.src = ev.target.result;
     };
@@ -753,7 +725,7 @@ if (photoInput) {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
-    const remainingSlots = Math.max(0, MAX_PHOTOS_PER_ENTRY - currentPhotos.length);
+    const remainingSlots = Math.max(0, MAX_PHOTOS_PER_ENTRY - currentPhotoItems.length);
     if (remainingSlots === 0) {
       alert(`單篇日記最多可放 ${MAX_PHOTOS_PER_ENTRY} 張照片喔`);
       photoInput.value = '';
@@ -766,14 +738,16 @@ if (photoInput) {
 
     const filesToProcess = files.slice(0, remainingSlots);
     const compressedList = await Promise.all(filesToProcess.map(compressImageFile));
-    currentPhotos.push(...compressedList);
+    compressedList.forEach(src => {
+      currentPhotoItems.push({ src, inMemory: false });
+    });
     renderPhotoPreviews();
     photoInput.value = '';
   });
 }
 
 // ==========================================
-// 兩段式日記切換：先看故事月曆，點選「新增／編輯」後切換至寫日記畫面
+// 兩段式日記切換 ＋ 收藏日記功能
 // ==========================================
 const diaryCalendarView = document.getElementById('diary-calendar-view');
 const diaryEditorWrapper = document.getElementById('diary-editor-wrapper');
@@ -803,25 +777,18 @@ function getSavedDiaries() {
   return JSON.parse(localStorage.getItem('mindOasis_diaries') || '[]');
 }
 
-function getEntryPhotos(item) {
-  if (Array.isArray(item.photos)) return item.photos;
-  if (item.photo) return [item.photo];
-  return [];
-}
-
 function resetEditorFields() {
   editingDiaryId = null;
   if (editModeBar) editModeBar.classList.add('hidden');
   if (saveDiaryBtn) saveDiaryBtn.textContent = '儲存這篇日記';
   if (moodInput) moodInput.value = '';
   if (slider && stressVal) {
-    slider.value = 5;
-    stressVal.textContent = '5';
+    slider.value = 7;
+    stressVal.textContent = '7';
   }
   selectedMoodTags = [];
   syncTagButtonsUI();
-  currentPhotos = [];
-  if (pinToHomeCheckbox) pinToHomeCheckbox.checked = false;
+  currentPhotoItems = [];
   renderPhotoPreviews();
 }
 
@@ -861,6 +828,16 @@ if (openNewDiaryBtn) {
   });
 }
 
+window.toggleBookmarkDiary = function(id) {
+  const diaries = getSavedDiaries();
+  const target = diaries.find(d => d.id === id);
+  if (!target) return;
+  target.bookmarked = !target.bookmarked;
+  localStorage.setItem('mindOasis_diaries', JSON.stringify(diaries));
+  updateDayView();
+  renderBookmarksPanel();
+};
+
 window.editDiary = function(id) {
   const target = getSavedDiaries().find(d => d.id === id);
   if (!target) return;
@@ -868,14 +845,13 @@ window.editDiary = function(id) {
   editingDiaryId = id;
   if (moodInput) moodInput.value = target.text === '（今日僅記錄心情標籤）' ? '' : target.text;
   if (slider && stressVal) {
-    slider.value = target.stress || 5;
+    slider.value = target.stress || 7;
     stressVal.textContent = slider.value;
   }
   selectedMoodTags = Array.isArray(target.tags) ? [...target.tags] : [];
   syncTagButtonsUI();
-  currentPhotos = [...getEntryPhotos(target)];
+  currentPhotoItems = normalizeEntryPhotos(target);
   renderPhotoPreviews();
-  if (pinToHomeCheckbox) pinToHomeCheckbox.checked = Boolean(target.showOnHome);
 
   if (editModeBar) editModeBar.classList.remove('hidden');
   if (saveDiaryBtn) saveDiaryBtn.textContent = '儲存修改內容';
@@ -889,6 +865,7 @@ window.deleteDiary = function(id) {
   renderCalendar();
   updateDayView();
   renderHomeMemories();
+  renderBookmarksPanel();
 };
 
 function updateDayView() {
@@ -906,20 +883,23 @@ function updateDayView() {
       const tagsHTML = (item.tags && item.tags.length > 0)
         ? `<div class="entry-tags-row">${item.tags.map(t => `<span class="entry-mood-badge">${escapeHTML(t)}</span>`).join('')}</div>`
         : '';
-      const photos = getEntryPhotos(item);
-      const photosHTML = photos.length > 0
-        ? `<div class="entry-photos-grid">${photos.map(src => `<img src="${src}" class="entry-photo" alt="日記照片" />`).join('')}</div>`
-        : '';
-      const pinnedTag = (item.showOnHome && photos.length > 0)
-        ? `<span class="pinned-badge">首頁回顧中</span>`
+      const photoList = normalizeEntryPhotos(item);
+      const photosHTML = photoList.length > 0
+        ? `<div class="entry-photos-grid">${photoList.map(p => `
+            <div class="entry-photo-wrap">
+              <img src="${p.src}" class="entry-photo" alt="日記照片" />
+              ${p.inMemory ? '<span class="photo-corner-tag">微光回憶</span>' : ''}
+            </div>
+          `).join('')}</div>`
         : '';
 
       return `
         <div class="diary-entry-card">
           <div class="diary-entry-header">
-            <span>紀錄時間 ${escapeHTML(item.timeOnly || item.date)} ${pinnedTag}</span>
+            <span>紀錄時間 ${escapeHTML(item.timeOnly || item.date)}</span>
             <div>
-              <span class="diary-stress-tag">緊繃度 ${item.stress}/10</span>
+              <span class="diary-stress-tag">心情指數 ${item.stress}/10</span>
+              <button type="button" class="diary-edit-btn ${item.bookmarked ? 'bookmarked' : ''}" onclick="toggleBookmarkDiary(${item.id})">${item.bookmarked ? '已收藏' : '收藏'}</button>
               <button type="button" class="diary-edit-btn" onclick="discussDiaryById(${item.id})">請 AI 聊聊</button>
               <button type="button" class="diary-edit-btn" onclick="editDiary(${item.id})">編輯</button>
               <button type="button" class="diary-delete-btn" onclick="deleteDiary(${item.id})" title="刪除這篇">✕</button>
@@ -973,8 +953,8 @@ function renderCalendar() {
 
     let coverPhoto = '';
     for (const ent of entries) {
-      const ps = getEntryPhotos(ent);
-      if (ps.length > 0) { coverPhoto = ps[0]; break; }
+      const ps = normalizeEntryPhotos(ent);
+      if (ps.length > 0) { coverPhoto = ps[0].src; break; }
     }
     const firstTag = entries[0]?.tags?.[0] || (hasEntry ? '已紀錄' : '');
 
@@ -1035,15 +1015,14 @@ if (todayBtn) {
 if (saveDiaryBtn && moodInput) {
   saveDiaryBtn.addEventListener('click', () => {
     const text = moodInput.value.trim();
-    const stress = slider ? Number(slider.value) : 5;
-    if (!text && selectedMoodTags.length === 0 && currentPhotos.length === 0) {
+    const stress = slider ? Number(slider.value) : 7;
+    if (!text && selectedMoodTags.length === 0 && currentPhotoItems.length === 0) {
       alert('先點選心情標籤、上傳照片或寫幾句話再儲存吧');
       return;
     }
 
     checkSensitiveWords(text);
     const diaries = getSavedDiaries();
-    const shouldShowOnHome = Boolean(pinToHomeCheckbox && pinToHomeCheckbox.checked && currentPhotos.length > 0);
 
     try {
       if (editingDiaryId) {
@@ -1054,9 +1033,9 @@ if (saveDiaryBtn && moodInput) {
             stress,
             tags: [...selectedMoodTags],
             text: text || '（今日僅記錄心情標籤）',
-            photos: [...currentPhotos],
-            photo: '',
-            showOnHome: shouldShowOnHome
+            photoItems: currentPhotoItems.map(p => ({ ...p })),
+            photos: [],
+            photo: ''
           };
         }
         localStorage.setItem('mindOasis_diaries', JSON.stringify(diaries));
@@ -1074,8 +1053,8 @@ if (saveDiaryBtn && moodInput) {
           stress,
           tags: [...selectedMoodTags],
           text: text || '（今日僅記錄心情標籤）',
-          photos: [...currentPhotos],
-          showOnHome: shouldShowOnHome
+          photoItems: currentPhotoItems.map(p => ({ ...p })),
+          bookmarked: false
         });
 
         localStorage.setItem('mindOasis_diaries', JSON.stringify(diaries));
@@ -1088,7 +1067,7 @@ if (saveDiaryBtn && moodInput) {
 }
 
 // ==========================================
-// 首頁 4：生活微光照片回憶相框
+// 首頁 3：大型生活微光照片回憶相框（純粹展示照片，不顯示日記內容）
 // ==========================================
 let homeMemoryIndex = 0;
 
@@ -1096,14 +1075,13 @@ function getHomePinnedMemories() {
   const diaries = getSavedDiaries();
   const list = [];
   diaries.forEach(entry => {
-    if (!entry.showOnHome) return;
-    const photos = getEntryPhotos(entry);
-    photos.forEach(src => {
+    const ps = normalizeEntryPhotos(entry);
+    ps.forEach(p => {
+      if (!p.inMemory) return;
       list.push({
-        src,
+        src: p.src,
         dateKey: entry.dateKey,
-        mood: entry.tags?.[0] || '生活片段',
-        caption: entry.text
+        mood: entry.tags?.[0] || '生活片段'
       });
     });
   });
@@ -1117,7 +1095,6 @@ function renderHomeMemories() {
   const imgEl = document.getElementById('home-memory-img');
   const dateEl = document.getElementById('home-memory-date');
   const moodEl = document.getElementById('home-memory-mood');
-  const captionEl = document.getElementById('home-memory-caption');
 
   if (!displayBox || !emptyBox) return;
 
@@ -1140,7 +1117,6 @@ function renderHomeMemories() {
   if (imgEl) imgEl.src = item.src;
   if (dateEl) dateEl.textContent = item.dateKey;
   if (moodEl) moodEl.textContent = item.mood;
-  if (captionEl) captionEl.textContent = item.caption;
 }
 
 const prevMemBtn = document.getElementById('prev-memory-btn');
@@ -1178,7 +1154,355 @@ updateDayView();
 renderHomeMemories();
 
 // ==========================================
-// 舒壓角落：Web Audio API 療癒聲景混音器 ＋ 專注與放鬆番茄鐘
+// 頁面 4：情緒足跡趨勢圖 ＋ 密碼設定 ＋ 未來慢遞信 ＋ 珍藏櫃
+// ==========================================
+function renderStressDashboard() {
+  const canvas = document.getElementById('stress-chart');
+  const summaryBadge = document.getElementById('stats-summary-badge');
+  const tagsBar = document.getElementById('top-mood-tags-bar');
+  if (!canvas) return;
+
+  const diaries = getSavedDiaries();
+  if (summaryBadge) summaryBadge.textContent = `共 ${diaries.length} 篇紀錄`;
+
+  // 統計常出現的心情標籤
+  if (tagsBar) {
+    const tagCounts = {};
+    diaries.forEach(d => {
+      (d.tags || []).forEach(t => {
+        tagCounts[t] = (tagCounts[t] || 0) + 1;
+      });
+    });
+    const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    tagsBar.innerHTML = sortedTags.length > 0
+      ? `<span class="stats-tags-label">近期常出現的情緒標籤：</span>` +
+        sortedTags.map(([tag, cnt]) => `<span class="entry-mood-badge">${escapeHTML(tag)} (${cnt})</span>`).join('')
+      : `<span class="stats-tags-label">累積幾篇日記後，這裡會自動統計你最常出現的心情標籤。</span>`;
+  }
+
+  const dpr = window.devicePixelRatio || 1;
+  const width = canvas.parentElement ? canvas.parentElement.clientWidth - 36 : 680;
+  const height = 220;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, width, height);
+
+  const recent = [...diaries].slice(0, 10).reverse();
+  if (recent.length === 0) {
+    ctx.fillStyle = '#758276';
+    ctx.font = '14px "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('還沒有心情指數紀錄，去寫第一篇日記吧', width / 2, height / 2);
+    return;
+  }
+
+  const padL = 38, padR = 24, padT = 24, padB = 34;
+  const chartW = width - padL - padR;
+  const chartH = height - padT - padB;
+
+  // 背景水平參考線（1 ~ 10 分）
+  ctx.strokeStyle = '#edf2ea';
+  ctx.lineWidth = 1;
+  ctx.font = '11px "Noto Sans TC", sans-serif';
+  ctx.fillStyle = '#8b998c';
+  ctx.textAlign = 'right';
+
+  [2, 5, 8, 10].forEach(val => {
+    const y = padT + chartH - ((val - 1) / 9) * chartH;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(width - padR, y);
+    ctx.stroke();
+    ctx.fillText(String(val), padL - 8, y + 4);
+  });
+
+  const points = recent.map((item, idx) => {
+    const x = recent.length === 1
+      ? padL + chartW / 2
+      : padL + (idx / (recent.length - 1)) * chartW;
+    const score = Math.max(1, Math.min(10, Number(item.stress || 5)));
+    const y = padT + chartH - ((score - 1) / 9) * chartH;
+    return { x, y, score, label: (item.dateKey || '').slice(5) };
+  });
+
+  // 漸層填色區域
+  const grad = ctx.createLinearGradient(0, padT, 0, height - padB);
+  grad.addColorStop(0, 'rgba(107, 158, 91, 0.25)');
+  grad.addColorStop(1, 'rgba(107, 158, 91, 0.01)');
+
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, height - padB);
+  points.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.lineTo(points[points.length - 1].x, height - padB);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // 折線
+  ctx.beginPath();
+  points.forEach((p, idx) => {
+    if (idx === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.strokeStyle = '#6b9e5b';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // 節點與日期標籤
+  ctx.textAlign = 'center';
+  points.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#6b9e5b';
+    ctx.stroke();
+
+    ctx.fillStyle = '#354236';
+    ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+    ctx.fillText(String(p.score), p.x, p.y - 10);
+
+    ctx.fillStyle = '#758276';
+    ctx.font = '11px "Noto Sans TC", sans-serif';
+    ctx.fillText(p.label, p.x, height - 10);
+  });
+}
+
+// ---- 設定 A：日記密碼保護 ----
+const newPinInput = document.getElementById('new-diary-pin-input');
+const savePinBtn = document.getElementById('save-diary-pin-btn');
+const removePinBtn = document.getElementById('remove-diary-pin-btn');
+const pinStatusBadge = document.getElementById('pin-status-badge');
+
+function renderPinSettingsUI() {
+  const currentPin = getDiaryPin();
+  if (pinStatusBadge) {
+    pinStatusBadge.textContent = currentPin ? '已啟用密碼保護' : '未設定密碼';
+  }
+  if (removePinBtn) {
+    removePinBtn.classList.toggle('hidden', !currentPin);
+  }
+  if (newPinInput) {
+    newPinInput.value = '';
+    newPinInput.placeholder = currentPin ? '輸入新 4 位數字以更改' : '輸入 4 位數字密碼';
+  }
+}
+
+if (savePinBtn && newPinInput) {
+  savePinBtn.addEventListener('click', () => {
+    const val = newPinInput.value.trim();
+    if (!/^\d{4}$/.test(val)) {
+      alert('請輸入剛好 4 位數的數字密碼（例如 1234）');
+      return;
+    }
+    localStorage.setItem('mindOasis_diaryPin', val);
+    diarySessionUnlocked = true;
+    renderPinSettingsUI();
+    alert('日記密碼已設定完成！下次切換進入「日記」分頁時會需要輸入此密碼。');
+  });
+}
+
+if (removePinBtn) {
+  removePinBtn.addEventListener('click', () => {
+    if (!confirm('確定要移除日記密碼保護嗎？')) return;
+    localStorage.removeItem('mindOasis_diaryPin');
+    renderPinSettingsUI();
+  });
+}
+
+// ---- 設定 B：給未來的慢遞信 ----
+const toggleLetterFormBtn = document.getElementById('toggle-letter-form-btn');
+const futureComposer = document.getElementById('future-letter-composer');
+const futureUnlockInput = document.getElementById('future-unlock-date');
+const futureLetterInput = document.getElementById('future-letter-input');
+const cancelLetterBtn = document.getElementById('cancel-letter-btn');
+const sealLetterBtn = document.getElementById('seal-letter-btn');
+const futureLettersListEl = document.getElementById('future-letters-list');
+
+function getFutureLetters() {
+  return JSON.parse(localStorage.getItem('mindOasis_futureLetters') || '[]');
+}
+
+if (toggleLetterFormBtn && futureComposer) {
+  toggleLetterFormBtn.addEventListener('click', () => {
+    futureComposer.classList.toggle('hidden');
+    if (!futureComposer.classList.contains('hidden') && futureUnlockInput && !futureUnlockInput.value) {
+      const nextWeek = new Date(Date.now() + 7 * 86400000);
+      futureUnlockInput.value = getLocalDateKey(nextWeek);
+    }
+  });
+}
+
+if (cancelLetterBtn && futureComposer) {
+  cancelLetterBtn.addEventListener('click', () => futureComposer.classList.add('hidden'));
+}
+
+if (sealLetterBtn && futureLetterInput && futureUnlockInput) {
+  sealLetterBtn.addEventListener('click', () => {
+    const content = futureLetterInput.value.trim();
+    const unlockDate = futureUnlockInput.value;
+    if (!content) {
+      alert('先寫幾句想對未來自己說的話吧');
+      return;
+    }
+    if (!unlockDate) {
+      alert('請選擇預計拆封的日期');
+      return;
+    }
+
+    const letters = getFutureLetters();
+    letters.unshift({
+      id: Date.now(),
+      createdDate: getLocalDateKey(new Date()),
+      unlockDate,
+      content,
+      opened: false
+    });
+
+    localStorage.setItem('mindOasis_futureLetters', JSON.stringify(letters));
+    futureLetterInput.value = '';
+    futureComposer.classList.add('hidden');
+    renderFutureLetters();
+  });
+}
+
+window.openFutureLetter = function(id) {
+  const letters = getFutureLetters();
+  const target = letters.find(l => l.id === id);
+  if (!target) return;
+  target.opened = true;
+  localStorage.setItem('mindOasis_futureLetters', JSON.stringify(letters));
+  renderFutureLetters();
+};
+
+window.deleteFutureLetter = function(id) {
+  if (!confirm('確定要移除這封未來信嗎？')) return;
+  const updated = getFutureLetters().filter(l => l.id !== id);
+  localStorage.setItem('mindOasis_futureLetters', JSON.stringify(updated));
+  renderFutureLetters();
+};
+
+function renderFutureLetters() {
+  if (!futureLettersListEl) return;
+  const letters = getFutureLetters();
+  const todayKey = getLocalDateKey(new Date());
+
+  if (letters.length === 0) {
+    futureLettersListEl.innerHTML = `
+      <div class="future-empty-hint">
+        還沒有封存任何未來信。點右上角「＋ 寫一封未來信」，把心意寄給未來的自己。
+      </div>
+    `;
+    return;
+  }
+
+  futureLettersListEl.innerHTML = letters.map(item => {
+    const isUnlocked = todayKey >= item.unlockDate;
+
+    if (!isUnlocked) {
+      const diffDays = Math.max(1, Math.ceil((new Date(item.unlockDate) - new Date(todayKey)) / 86400000));
+      return `
+        <div class="capsule-item locked">
+          <div class="capsule-top">
+            <span class="capsule-status-tag">封印中 · 還有 ${diffDays} 天解鎖</span>
+            <button type="button" class="diary-delete-btn" onclick="deleteFutureLetter(${item.id})" title="刪除">✕</button>
+          </div>
+          <p class="capsule-meta">寫於 ${escapeHTML(item.createdDate)}，將於 <strong>${escapeHTML(item.unlockDate)}</strong> 準時送達</p>
+        </div>
+      `;
+    }
+
+    if (!item.opened) {
+      return `
+        <div class="capsule-item ready">
+          <div class="capsule-top">
+            <span class="capsule-status-tag ready">已送達 · 時間膠囊可拆封</span>
+            <button type="button" class="diary-delete-btn" onclick="deleteFutureLetter(${item.id})" title="刪除">✕</button>
+          </div>
+          <p class="capsule-meta">來自 ${escapeHTML(item.createdDate)} 的你寄來了一封信</p>
+          <button type="button" class="primary-btn" style="padding: 0.36rem 0.9rem; font-size: 0.8rem; margin-top: 0.45rem;" onclick="openFutureLetter(${item.id})">拆開這封信</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="capsule-item opened">
+        <div class="capsule-top">
+          <span class="capsule-status-tag">來自 ${escapeHTML(item.createdDate)} 的信</span>
+          <button type="button" class="diary-delete-btn" onclick="deleteFutureLetter(${item.id})" title="刪除">✕</button>
+        </div>
+        <p class="capsule-letter-body">${escapeHTML(item.content)}</p>
+      </div>
+    `;
+  }).join('');
+}
+
+// ---- 設定 C：我的珍藏櫃（收藏的日記 ＋ 收藏的每日鼓勵） ----
+document.querySelectorAll('.bm-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.bmTarget;
+    document.querySelectorAll('.bm-tab').forEach(b => b.classList.toggle('active', b === btn));
+    const dPanel = document.getElementById('bookmarked-diaries-panel');
+    const qPanel = document.getElementById('bookmarked-quotes-panel');
+    if (dPanel) dPanel.classList.toggle('hidden', target !== 'diaries');
+    if (qPanel) qPanel.classList.toggle('hidden', target !== 'quotes');
+  });
+});
+
+window.removeSavedQuote = function(id) {
+  const updated = getSavedQuotes().filter(q => q.id !== id);
+  localStorage.setItem('mindOasis_savedQuotes', JSON.stringify(updated));
+  renderBookmarksPanel();
+  updateQuoteBookmarkBtnUI();
+};
+
+function renderBookmarksPanel() {
+  const dPanel = document.getElementById('bookmarked-diaries-panel');
+  const qPanel = document.getElementById('bookmarked-quotes-panel');
+
+  if (dPanel) {
+    const bookmarkedDiaries = getSavedDiaries().filter(d => d.bookmarked);
+    if (bookmarkedDiaries.length === 0) {
+      dPanel.innerHTML = `<div class="future-empty-hint">還沒有收藏任何日記。在日記紀錄卡片上點「收藏」，就能在這裡隨時回顧。</div>`;
+    } else {
+      dPanel.innerHTML = bookmarkedDiaries.map(d => `
+        <div class="capsule-item opened">
+          <div class="capsule-top">
+            <span class="capsule-status-tag">${escapeHTML(d.dateKey)} · 心情指數 ${d.stress}/10</span>
+            <button type="button" class="diary-edit-btn" onclick="toggleBookmarkDiary(${d.id})">取消收藏</button>
+          </div>
+          <p class="capsule-letter-body">${escapeHTML(d.text)}</p>
+        </div>
+      `).join('');
+    }
+  }
+
+  if (qPanel) {
+    const savedQuotes = getSavedQuotes();
+    if (savedQuotes.length === 0) {
+      qPanel.innerHTML = `<div class="future-empty-hint">還沒有收藏任何每日鼓勵。在首頁橫幅右上角點「收藏」，就會收進這裡。</div>`;
+    } else {
+      qPanel.innerHTML = savedQuotes.map(q => `
+        <div class="capsule-item opened">
+          <div class="capsule-top">
+            <span class="capsule-status-tag">${escapeHTML(q.tag)} · 收藏於 ${escapeHTML(q.savedDate)}</span>
+            <button type="button" class="diary-delete-btn" onclick="removeSavedQuote(${q.id})" title="移除">✕</button>
+          </div>
+          <p class="capsule-letter-body">「${escapeHTML(q.text)}」</p>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+// ==========================================
+// 舒壓角落：Web Audio API 療癒聲景混音器 ＋ 冥想番茄鐘
 // ==========================================
 (function initSoundAndPomodoro() {
   const container = document.getElementById('sound-controls');
@@ -1224,12 +1548,25 @@ renderHomeMemories();
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AudioContextClass();
     }
-    if (audioCtx.state === 'suspended') {
+    if (audioCtx.state !== 'running') {
       audioCtx.resume();
     }
+    try {
+      const unlockBuf = audioCtx.createBuffer(1, 1, 22050);
+      const unlockSrc = audioCtx.createBufferSource();
+      unlockSrc.buffer = unlockBuf;
+      unlockSrc.connect(audioCtx.destination);
+      unlockSrc.start(0);
+    } catch (e) {}
   }
 
-  function createNoiseBuffer(seconds = 3, isPink = false) {
+  document.addEventListener('pointerdown', () => {
+    if (audioCtx && audioCtx.state !== 'running') {
+      audioCtx.resume();
+    }
+  }, { passive: true });
+
+  function createNoiseBuffer(seconds = 4, isPink = false) {
     const bufferSize = audioCtx.sampleRate * seconds;
     const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -1244,10 +1581,10 @@ renderHomeMemories();
         b3 = 0.86650 * b3 + white * 0.3104856;
         b4 = 0.55000 * b4 + white * 0.5329522;
         b5 = -0.7616 * b5 - white * 0.0168980;
-        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
         b6 = white * 0.115926;
       } else {
-        data[i] = white * 0.18;
+        data[i] = white * 0.35;
       }
     }
     return buffer;
@@ -1258,7 +1595,7 @@ renderHomeMemories();
     if (t.initialized) return;
 
     const masterGain = audioCtx.createGain();
-    masterGain.gain.value = 0;
+    masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
     masterGain.connect(audioCtx.destination);
     t.gainNode = masterGain;
 
@@ -1269,11 +1606,11 @@ renderHomeMemories();
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 950;
+      filter.frequency.value = 1100;
 
       src.connect(filter);
       filter.connect(masterGain);
-      src.start();
+      src.start(0);
     } else if (key === 'wind') {
       const src = audioCtx.createBufferSource();
       src.buffer = createNoiseBuffer(4, true);
@@ -1281,20 +1618,20 @@ renderHomeMemories();
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.value = 380;
-      filter.Q.value = 1.4;
+      filter.frequency.value = 400;
+      filter.Q.value = 1.2;
 
       const lfo = audioCtx.createOscillator();
       const lfoGain = audioCtx.createGain();
-      lfo.frequency.value = 0.12;
-      lfoGain.gain.value = 160;
+      lfo.frequency.value = 0.14;
+      lfoGain.gain.value = 180;
       lfo.connect(lfoGain);
       lfoGain.connect(filter.frequency);
 
       src.connect(filter);
       filter.connect(masterGain);
-      src.start();
-      lfo.start();
+      src.start(0);
+      lfo.start(0);
     } else if (key === 'chords') {
       const progressions = [
         [174.61, 220.00, 261.63, 329.63],
@@ -1309,7 +1646,7 @@ renderHomeMemories();
         chordStep++;
 
         notes.forEach((freq, idx) => {
-          const startTime = audioCtx.currentTime + idx * 0.18;
+          const startTime = audioCtx.currentTime + idx * 0.16;
           const osc = audioCtx.createOscillator();
           const noteGain = audioCtx.createGain();
 
@@ -1317,7 +1654,7 @@ renderHomeMemories();
           osc.frequency.setValueAtTime(freq, startTime);
 
           noteGain.gain.setValueAtTime(0.0001, startTime);
-          noteGain.gain.linearRampToValueAtTime(0.11, startTime + 0.35);
+          noteGain.gain.linearRampToValueAtTime(0.18, startTime + 0.3);
           noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 3.8);
 
           osc.connect(noteGain);
@@ -1335,7 +1672,7 @@ renderHomeMemories();
       const leftOsc = audioCtx.createOscillator();
       const rightOsc = audioCtx.createOscillator();
       const subGain = audioCtx.createGain();
-      subGain.gain.value = 0.08;
+      subGain.gain.value = 0.18;
 
       leftOsc.type = 'sine';
       rightOsc.type = 'sine';
@@ -1347,8 +1684,8 @@ renderHomeMemories();
       merger.connect(subGain);
       subGain.connect(masterGain);
 
-      leftOsc.start();
-      rightOsc.start();
+      leftOsc.start(0);
+      rightOsc.start(0);
     }
 
     t.initialized = true;
@@ -1368,6 +1705,7 @@ renderHomeMemories();
     }
     tracks[key].volume = num;
     if (tracks[key].gainNode && audioCtx) {
+      tracks[key].gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
       tracks[key].gainNode.gain.setTargetAtTime(num, audioCtx.currentTime, fadeTime);
     }
 
@@ -1379,6 +1717,29 @@ renderHomeMemories();
     if (cardEl) cardEl.classList.toggle('active', num > 0);
 
     updatePlayingIndicator();
+  }
+
+  function ringSingingBowl() {
+    ensureAudioContext();
+    const nowT = audioCtx.currentTime;
+    const freqs = [528, 1056, 1584];
+    const gains = [0.22, 0.08, 0.03];
+
+    freqs.forEach((f, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, nowT);
+
+      g.gain.setValueAtTime(0.0001, nowT);
+      g.gain.linearRampToValueAtTime(gains[i], nowT + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, nowT + 3.6);
+
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(nowT);
+      osc.stop(nowT + 3.7);
+    });
   }
 
   container.innerHTML = Object.entries(tracks).map(([key, item]) => `
@@ -1397,6 +1758,7 @@ renderHomeMemories();
   Object.keys(tracks).forEach(key => {
     const s = document.getElementById(`sound-slider-${key}`);
     if (s) {
+      s.addEventListener('pointerdown', ensureAudioContext);
       s.addEventListener('input', (e) => setTrackVolume(key, Number(e.target.value) / 100));
     }
   });
@@ -1406,10 +1768,11 @@ renderHomeMemories();
 
   if (presetBtn) {
     presetBtn.addEventListener('click', () => {
-      setTrackVolume('rain', 0.45);
-      setTrackVolume('wind', 0.25);
-      setTrackVolume('chords', 0.55);
-      setTrackVolume('binaural', 0.2);
+      ensureAudioContext();
+      setTrackVolume('rain', 0.55);
+      setTrackVolume('wind', 0.3);
+      setTrackVolume('chords', 0.65);
+      setTrackVolume('binaural', 0.25);
     });
   }
 
@@ -1419,16 +1782,59 @@ renderHomeMemories();
     });
   }
 
-  // ---- 專注與放鬆番茄鐘邏輯（結束時自動溫柔淡出聲音）----
+  // ---- 冥想與專注番茄鐘 ----
   const pomoDisplay = document.getElementById('pomo-timer-display');
   const pomoStatus = document.getElementById('pomo-status-text');
   const pomoStartBtn = document.getElementById('pomo-start-btn');
   const pomoResetBtn = document.getElementById('pomo-reset-btn');
+  const pomoWithRainBtn = document.getElementById('pomo-with-rain-btn');
+  const ringBowlBtn = document.getElementById('ring-bowl-btn');
+  const pomoRunningDot = document.getElementById('pomo-running-dot');
+
+  const breathOrb = document.getElementById('breath-orb');
+  const breathPhaseLabel = document.getElementById('breath-phase-label');
+  const breathCueText = document.getElementById('breath-instruction-text');
 
   let pomoDefaultSec = 25 * 60;
   let pomoRemainingSec = pomoDefaultSec;
   let pomoInterval = null;
+  let breathInterval = null;
   let pomoRunning = false;
+  let breathStep = 0;
+
+  const BREATH_PHASES = [
+    { label: '吸氣 4 秒', cue: '用鼻子緩緩深吸一口氣...', state: 'inhale' },
+    { label: '屏息 4 秒', cue: '輕輕留住氣息，感受平靜...', state: 'hold' },
+    { label: '吐氣 4 秒', cue: '慢慢吐氣，把緊繃一起送走...', state: 'exhale' },
+    { label: '停頓 4 秒', cue: '放鬆肩膀，準備下一次呼吸...', state: 'rest' }
+  ];
+
+  function startBreathingGuide() {
+    stopBreathingGuide();
+    breathStep = 0;
+    const applyPhase = () => {
+      const p = BREATH_PHASES[breathStep % BREATH_PHASES.length];
+      if (breathPhaseLabel) breathPhaseLabel.textContent = p.label;
+      if (breathCueText) breathCueText.textContent = p.cue;
+      if (breathOrb) {
+        breathOrb.classList.remove('inhale', 'hold', 'exhale', 'rest');
+        breathOrb.classList.add(p.state);
+      }
+      breathStep++;
+    };
+    applyPhase();
+    breathInterval = setInterval(applyPhase, 4000);
+  }
+
+  function stopBreathingGuide() {
+    if (breathInterval) {
+      clearInterval(breathInterval);
+      breathInterval = null;
+    }
+    if (breathOrb) breathOrb.classList.remove('inhale', 'hold', 'exhale', 'rest');
+    if (breathPhaseLabel) breathPhaseLabel.textContent = '正念呼吸';
+    if (breathCueText) breathCueText.textContent = '準備好時按下開始';
+  }
 
   function formatMMSS(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -1438,6 +1844,7 @@ renderHomeMemories();
 
   function updatePomoUI() {
     if (pomoDisplay) pomoDisplay.textContent = formatMMSS(pomoRemainingSec);
+    if (pomoRunningDot) pomoRunningDot.classList.toggle('hidden', !pomoRunning);
   }
 
   function stopPomodoroTimer() {
@@ -1446,7 +1853,33 @@ renderHomeMemories();
       pomoInterval = null;
     }
     pomoRunning = false;
-    if (pomoStartBtn) pomoStartBtn.textContent = '開始計時';
+    stopBreathingGuide();
+    if (pomoStartBtn) pomoStartBtn.textContent = '開始冥想／計時';
+    updatePomoUI();
+  }
+
+  function startPomodoroLoop() {
+    if (pomoRunning) return;
+    ringSingingBowl();
+    pomoRunning = true;
+    startBreathingGuide();
+    if (pomoStartBtn) pomoStartBtn.textContent = '暫停計時';
+    if (pomoStatus) pomoStatus.textContent = '跟著光環節奏呼吸，把注意力溫柔帶回當下...';
+    updatePomoUI();
+
+    pomoInterval = setInterval(() => {
+      pomoRemainingSec--;
+      updatePomoUI();
+
+      if (pomoRemainingSec <= 0) {
+        stopPomodoroTimer();
+        pomoRemainingSec = pomoDefaultSec;
+        updatePomoUI();
+        ringSingingBowl();
+        Object.keys(tracks).forEach(k => setTrackVolume(k, 0, 1.5));
+        if (pomoStatus) pomoStatus.textContent = '冥想與專注時間完成，頌缽已為你輕響，背景聲景也已溫柔淡出。';
+      }
+    }, 1000);
   }
 
   document.querySelectorAll('.pomo-preset-btn').forEach(btn => {
@@ -1458,7 +1891,7 @@ renderHomeMemories();
       pomoDefaultSec = mins * 60;
       pomoRemainingSec = pomoDefaultSec;
       updatePomoUI();
-      if (pomoStatus) pomoStatus.textContent = `已設定「${btn.dataset.pomoLabel}」，倒數結束將自動淡出聲景。`;
+      if (pomoStatus) pomoStatus.textContent = `已切換為「${btn.dataset.pomoLabel}」。`;
     });
   });
 
@@ -1468,33 +1901,23 @@ renderHomeMemories();
         stopPomodoroTimer();
         pomoStartBtn.textContent = '繼續計時';
         if (pomoStatus) pomoStatus.textContent = '計時已暫停，隨時可以繼續。';
-        return;
+      } else {
+        startPomodoroLoop();
       }
-
-      // 若目前完全沒有開啟任何環境音，自動貼心開啟輕柔雨聲陪伴
-      const anyPlaying = Object.values(tracks).some(t => t.volume > 0);
-      if (!anyPlaying) {
-        setTrackVolume('rain', 0.35);
-      }
-
-      pomoRunning = true;
-      pomoStartBtn.textContent = '暫停計時';
-      if (pomoStatus) pomoStatus.textContent = '專注與放鬆計時進行中，安心把時間交給現在...';
-
-      pomoInterval = setInterval(() => {
-        pomoRemainingSec--;
-        updatePomoUI();
-
-        if (pomoRemainingSec <= 0) {
-          stopPomodoroTimer();
-          pomoRemainingSec = pomoDefaultSec;
-          updatePomoUI();
-          // 結束時用 1.5 秒時間常數溫柔淡出所有聲音
-          Object.keys(tracks).forEach(k => setTrackVolume(k, 0, 1.5));
-          if (pomoStatus) pomoStatus.textContent = '計時完成，背景聲景已為你溫柔淡出。辛苦了，起來伸個懶腰吧。';
-        }
-      }, 1000);
     });
+  }
+
+  if (pomoWithRainBtn) {
+    pomoWithRainBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      setTrackVolume('rain', 0.5);
+      setTrackVolume('chords', 0.55);
+      startPomodoroLoop();
+    });
+  }
+
+  if (ringBowlBtn) {
+    ringBowlBtn.addEventListener('click', ringSingingBowl);
   }
 
   if (pomoResetBtn) {
@@ -1508,50 +1931,110 @@ renderHomeMemories();
 })();
 
 // ==========================================
-// 舒壓角落：捏捏樂（軟綿雲朵捏捏團 ＋ 療癒氣泡紙）
+// 舒壓角落：捏捏樂（大廳選擇制 ＋ 4 種不同舒壓小物）
 // ==========================================
+function showSquishyLobby() {
+  const lobby = document.getElementById('squishy-lobby');
+  const stage = document.getElementById('squishy-stage');
+  if (lobby) lobby.classList.remove('hidden');
+  if (stage) stage.classList.add('hidden');
+}
+
 (function initSquishyToys() {
+  const lobby = document.getElementById('squishy-lobby');
+  const stage = document.getElementById('squishy-stage');
+  const backBtn = document.getElementById('back-to-squishy-lobby');
+  const titleEl = document.getElementById('current-toy-title');
+
+  const TOY_META = {
+    blob: { title: '軟綿雲朵捏捏團', viewId: 'toy-view-blob' },
+    bubbles: { title: '無限療癒氣泡紙', viewId: 'toy-view-bubbles' },
+    mokugyo: { title: '靜心木魚敲敲樂', viewId: 'toy-view-mokugyo' },
+    switches: { title: '機械鍵盤舒壓軸', viewId: 'toy-view-switches' }
+  };
+
+  document.querySelectorAll('[data-toy-mode]').forEach(card => {
+    card.addEventListener('click', () => {
+      const mode = card.dataset.toyMode;
+      const meta = TOY_META[mode];
+      if (!meta) return;
+
+      if (lobby) lobby.classList.add('hidden');
+      if (stage) stage.classList.remove('hidden');
+      if (titleEl) titleEl.textContent = meta.title;
+
+      Object.values(TOY_META).forEach(m => {
+        const el = document.getElementById(m.viewId);
+        if (el) el.classList.toggle('hidden', m.viewId !== meta.viewId);
+      });
+    });
+  });
+
+  if (backBtn) {
+    backBtn.addEventListener('click', showSquishyLobby);
+  }
+
   let toyAudioCtx = null;
+  function getToyAudio() {
+    if (!toyAudioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      toyAudioCtx = new AudioContextClass();
+    }
+    if (toyAudioCtx.state !== 'running') toyAudioCtx.resume();
+    return toyAudioCtx;
+  }
 
-  function playPopSound(isSquish = false) {
+  function playToySound(type, pitchOffset = 0) {
     try {
-      if (!toyAudioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        toyAudioCtx = new AudioContextClass();
-      }
-      if (toyAudioCtx.state === 'suspended') toyAudioCtx.resume();
+      const ctx = getToyAudio();
+      const nowT = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
 
-      const nowT = toyAudioCtx.currentTime;
-      const osc = toyAudioCtx.createOscillator();
-      const gain = toyAudioCtx.createGain();
-
-      if (isSquish) {
-        // 軟綿團低頻 Q 彈音效
+      if (type === 'squish') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(210, nowT);
         osc.frequency.exponentialRampToValueAtTime(110, nowT + 0.14);
-        gain.gain.setValueAtTime(0.16, nowT);
+        gain.gain.setValueAtTime(0.22, nowT);
         gain.gain.exponentialRampToValueAtTime(0.001, nowT + 0.16);
         osc.connect(gain);
-        gain.connect(toyAudioCtx.destination);
+        gain.connect(ctx.destination);
         osc.start(nowT);
         osc.stop(nowT + 0.17);
-      } else {
-        // 氣泡紙清脆「啵」一聲
+      } else if (type === 'bubble') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(420 + Math.random() * 140, nowT);
         osc.frequency.exponentialRampToValueAtTime(95, nowT + 0.065);
-        gain.gain.setValueAtTime(0.2, nowT);
+        gain.gain.setValueAtTime(0.25, nowT);
         gain.gain.exponentialRampToValueAtTime(0.001, nowT + 0.07);
         osc.connect(gain);
-        gain.connect(toyAudioCtx.destination);
+        gain.connect(ctx.destination);
         osc.start(nowT);
         osc.stop(nowT + 0.08);
+      } else if (type === 'mokugyo') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, nowT);
+        osc.frequency.exponentialRampToValueAtTime(280, nowT + 0.12);
+        gain.gain.setValueAtTime(0.32, nowT);
+        gain.gain.exponentialRampToValueAtTime(0.001, nowT + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(nowT);
+        osc.stop(nowT + 0.24);
+      } else if (type === 'keycap') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(520 + pitchOffset * 35, nowT);
+        osc.frequency.exponentialRampToValueAtTime(180, nowT + 0.035);
+        gain.gain.setValueAtTime(0.16, nowT);
+        gain.gain.exponentialRampToValueAtTime(0.001, nowT + 0.045);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(nowT);
+        osc.stop(nowT + 0.05);
       }
     } catch (e) {}
   }
 
-  // 1. 軟綿雲朵捏捏團
   const blobBtn = document.getElementById('squishy-blob-btn');
   const squishBadge = document.getElementById('squish-count-badge');
   let squishCount = 0;
@@ -1560,10 +2043,10 @@ renderHomeMemories();
     blobBtn.addEventListener('click', () => {
       squishCount++;
       if (squishBadge) squishBadge.textContent = `已按壓 ${squishCount} 次`;
-      playPopSound(true);
+      playToySound('squish');
 
       blobBtn.classList.remove('squishing');
-      void blobBtn.offsetWidth; // 觸發重繪重播動畫
+      void blobBtn.offsetWidth;
       blobBtn.classList.add('squishing');
     });
   }
@@ -1576,7 +2059,6 @@ renderHomeMemories();
     });
   });
 
-  // 2. 無限療癒氣泡紙
   const bubbleGrid = document.getElementById('bubble-wrap-grid');
   const bubbleBadge = document.getElementById('bubble-count-badge');
   const resetBubblesBtn = document.getElementById('reset-bubbles-btn');
@@ -1595,7 +2077,7 @@ renderHomeMemories();
         cell.classList.add('popped');
         poppedTotal++;
         if (bubbleBadge) bubbleBadge.textContent = `已捏破 ${poppedTotal} 顆`;
-        playPopSound(false);
+        playToySound('bubble');
 
         const remaining = bubbleGrid.querySelectorAll('.bubble-cell:not(.popped)').length;
         if (remaining === 0) {
@@ -1608,6 +2090,55 @@ renderHomeMemories();
   if (resetBubblesBtn) {
     resetBubblesBtn.addEventListener('click', buildBubbleSheet);
   }
-
   buildBubbleSheet();
+
+  const mokugyoBtn = document.getElementById('mokugyo-btn');
+  const mokugyoBadge = document.getElementById('mokugyo-count-badge');
+  const floatArea = document.getElementById('mokugyo-float-area');
+  const ZEN_WORDS = ['煩惱退散', '心平氣和', '放輕鬆', '一切都會好', '深呼吸', '安住當下'];
+  let zenCount = 0;
+
+  if (mokugyoBtn) {
+    mokugyoBtn.addEventListener('click', () => {
+      zenCount++;
+      if (mokugyoBadge) mokugyoBadge.textContent = `已敲擊 ${zenCount} 下`;
+      playToySound('mokugyo');
+
+      mokugyoBtn.classList.remove('knocking');
+      void mokugyoBtn.offsetWidth;
+      mokugyoBtn.classList.add('knocking');
+
+      if (floatArea) {
+        const tag = document.createElement('span');
+        tag.className = 'zen-float-text';
+        tag.textContent = ZEN_WORDS[zenCount % ZEN_WORDS.length];
+        tag.style.left = `${35 + Math.random() * 30}%`;
+        floatArea.appendChild(tag);
+        setTimeout(() => tag.remove(), 950);
+      }
+    });
+  }
+
+  const keycapGrid = document.getElementById('keycap-pad-grid');
+  const keycapBadge = document.getElementById('keycap-count-badge');
+  let keyPressCount = 0;
+
+  if (keycapGrid) {
+    const KEY_LABELS = ['放空', '深呼吸', '休息', '沒事的', '慢慢來', '好心情', '喝口水', '伸懶腰', '小確幸'];
+    const KEY_COLORS = ['#e7f2e2', '#fdf0e6', '#eaf3f7', '#f2effa', '#eef5ea', '#fcf3e3', '#e7f2e2', '#eaf3f7', '#fdf0e6'];
+
+    keycapGrid.innerHTML = KEY_LABELS.map((label, idx) => `
+      <button type="button" class="mech-keycap" data-pitch="${idx}" style="--cap-bg: ${KEY_COLORS[idx]};">
+        <span>${label}</span>
+      </button>
+    `).join('');
+
+    keycapGrid.querySelectorAll('.mech-keycap').forEach(cap => {
+      cap.addEventListener('click', () => {
+        keyPressCount++;
+        if (keycapBadge) keycapBadge.textContent = `已按壓 ${keyPressCount} 下`;
+        playToySound('keycap', Number(cap.dataset.pitch || 0));
+      });
+    });
+  }
 })();

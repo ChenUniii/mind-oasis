@@ -23,116 +23,76 @@
     <main class="app-content">
       <!-- 頁面 0：暖心首頁 -->
       <section id="home" class="page active">
+        <!-- 1. 頂部暖心橫幅（一日一鼓勵 ＋ 收藏與換一句） -->
         <div class="welcome-banner">
-          <p class="greeting" id="greeting-text">嗨，今天過得還好嗎？</p>
-          <h2>歡迎回到你的心靈綠洲</h2>
-          <p class="quote-box">「不用急著把所有事都變好，先在這裡深呼吸五分鐘也沒關係。」</p>
-        </div>
-
-        <!-- 首頁雙欄情感牆：一日一鼓勵 ＋ 生活微光回顧 -->
-        <div class="home-highlights-grid">
-          <div class="daily-quote-card">
-            <div class="highlight-card-top">
-              <span class="highlight-pill">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-                <span>一日一鼓勵</span>
-              </span>
-              <button type="button" id="refresh-daily-quote-btn" class="mini-ghost-btn" title="抽取另一句鼓勵">
+          <div class="banner-top-row">
+            <p class="greeting" id="greeting-text">嗨，今天過得還好嗎？</p>
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+              <button type="button" id="bookmark-quote-btn" class="mini-ghost-btn" title="收藏這句鼓勵">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                <span>收藏</span>
+              </button>
+              <button type="button" id="refresh-daily-quote-btn" class="mini-ghost-btn" title="換一句每日鼓勵">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
                 <span>換一句</span>
               </button>
             </div>
-
-            <blockquote id="daily-encouragement-text" class="encouragement-quote">
-              你不需要隨時都保持發光，偶爾當一顆安靜休息的星星也很好。
-            </blockquote>
-
-            <div class="encouragement-footer">
-              <span id="daily-encouragement-tag" class="encouragement-sub">給此刻正在努力的你</span>
-              <button type="button" id="copy-quote-btn" class="mini-ghost-btn">收進心裡</button>
-            </div>
           </div>
-
-          <div class="memory-frame-card">
-            <div class="highlight-card-top">
-              <span class="highlight-pill">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                <span>生活微光回顧</span>
-              </span>
-              <div id="memory-nav-btns" class="memory-controls hidden">
-                <button type="button" id="prev-memory-btn" class="mini-ghost-btn" title="上一張">‹</button>
-                <button type="button" id="next-memory-btn" class="mini-ghost-btn" title="下一張">›</button>
-              </div>
-            </div>
-
-            <div id="home-memory-display" class="home-memory-display hidden">
-              <div class="memory-photo-wrap" id="home-memory-click-area" title="點擊前往查看該天日記">
-                <img id="home-memory-img" src="" alt="生活回憶照片" />
-                <div class="memory-overlay">
-                  <span id="home-memory-date" class="memory-date-tag">2026-12-13</span>
-                  <span id="home-memory-mood" class="memory-mood-pill">平靜</span>
-                </div>
-              </div>
-              <p id="home-memory-caption" class="memory-caption">那天的心情片段...</p>
-            </div>
-
-            <div id="home-memory-empty" class="home-memory-empty">
-              <p>還沒有設定顯示在首頁的回憶照片</p>
-              <span>寫日記上傳照片時，勾選「顯示在主畫面回顧」，就能在這裡收藏專屬的快樂瞬間。</span>
-              <button type="button" class="ai-small-btn" style="margin-top: 0.75rem; font-size: 0.8rem; padding: 0.38rem 0.9rem;" onclick="navigateTo('checkin')">去日記本挑一張照片 ›</button>
-            </div>
+          <h2>歡迎回到你的心靈綠洲</h2>
+          <div class="quote-box">
+            <span id="daily-encouragement-tag" class="banner-quote-tag">每日鼓勵</span>
+            <p id="daily-encouragement-text" class="banner-quote-content">你不需要隨時都保持發光，偶爾當一顆安靜休息的星星也很好。</p>
           </div>
         </div>
 
-        <!-- 首頁雙欄儀式牆：每日溫柔小任務 ＋ 未來信時間膠囊 -->
-        <div class="home-highlights-grid">
-          <!-- 1. 每日溫柔小任務 -->
-          <div class="micro-tasks-card">
-            <div class="highlight-card-top">
-              <span class="highlight-pill">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>每日溫柔小任務</span>
-              </span>
-              <button type="button" id="refresh-tasks-btn" class="mini-ghost-btn" title="換一組小任務">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                <span>換一組</span>
-              </button>
-            </div>
-
-            <p class="task-card-hint">不用做到一百分，完成一件也是在好好照顧自己：</p>
-            <div id="daily-tasks-list" class="daily-tasks-list"></div>
-            <div id="tasks-progress-text" class="tasks-progress-footer">今日已完成 0 / 3 件微照顧</div>
+        <!-- 2. 每日溫柔小任務（一日一個任務 ＋ 可隨時換任務） -->
+        <div class="micro-tasks-card home-block-gap">
+          <div class="highlight-card-top">
+            <span class="highlight-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>今日微照顧小任務</span>
+            </span>
+            <button type="button" id="refresh-tasks-btn" class="mini-ghost-btn" title="換一個小任務">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>換一個任務</span>
+            </button>
           </div>
 
-          <!-- 2. 未來信時間膠囊 -->
-          <div class="future-letter-card">
-            <div class="highlight-card-top">
-              <span class="highlight-pill">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                <span>給未來的慢遞信</span>
-              </span>
-              <button type="button" id="toggle-letter-form-btn" class="ai-small-btn" style="padding: 0.28rem 0.78rem; font-size: 0.78rem;">＋ 寫一封未來信</button>
-            </div>
+          <div id="daily-tasks-list" class="single-task-wrap"></div>
+        </div>
 
-            <!-- 寫未來信表單（點擊「＋ 寫一封未來信」展開） -->
-            <div id="future-letter-composer" class="future-composer hidden">
-              <div class="future-date-row">
-                <label for="future-unlock-date">預計拆封日期：</label>
-                <input type="date" id="future-unlock-date" />
-              </div>
-              <textarea id="future-letter-input" rows="3" placeholder="寫一段話給未來的自己吧，例如期許、安慰，或想提醒自己的事..."></textarea>
-              <div class="future-composer-actions">
-                <button type="button" id="cancel-letter-btn" class="mini-ghost-btn">取消</button>
-                <button type="button" id="seal-letter-btn" class="primary-btn" style="padding: 0.42rem 0.95rem; font-size: 0.82rem;">封存進時間膠囊</button>
+        <!-- 3. 大型生活微光照片回顧（純粹展示照片，不顯示日記文字內容） -->
+        <div class="memory-frame-card large-memory-card home-block-gap">
+          <div class="highlight-card-top">
+            <span class="highlight-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              <span>生活微光回顧</span>
+            </span>
+            <div id="memory-nav-btns" class="memory-controls hidden">
+              <button type="button" id="prev-memory-btn" class="mini-ghost-btn" title="上一張">‹ 上一張</button>
+              <button type="button" id="next-memory-btn" class="mini-ghost-btn" title="下一張">下一張 ›</button>
+            </div>
+          </div>
+
+          <div id="home-memory-display" class="home-memory-display hidden">
+            <div class="memory-photo-wrap large" id="home-memory-click-area" title="點擊前往查看該天日記">
+              <img id="home-memory-img" src="" alt="生活回憶照片" />
+              <div class="memory-overlay">
+                <span id="home-memory-date" class="memory-date-tag">2026-12-13</span>
+                <span id="home-memory-mood" class="memory-mood-pill">平靜</span>
               </div>
             </div>
+          </div>
 
-            <!-- 時間膠囊信件清單 -->
-            <div id="future-letters-list" class="future-letters-list"></div>
+          <div id="home-memory-empty" class="home-memory-empty large">
+            <p>還沒有挑選加入首頁的微光回憶照片</p>
+            <span>在日記本上傳照片時，點選照片下方的「加入微光回憶」，就能把喜歡的瞬間收藏在這裡。</span>
+            <button type="button" class="ai-small-btn" style="margin-top: 0.85rem; font-size: 0.82rem; padding: 0.42rem 1rem;" onclick="navigateTo('checkin')">去日記本挑照片 ›</button>
           </div>
         </div>
 
-        <h3 class="section-label">今天想怎麼照顧自己？</h3>
+        <!-- 4. 今天想做什麼嗎 -->
+        <h3 class="section-label">今天想做什麼嗎</h3>
         
         <div class="feature-grid">
           <div class="feature-card card-diary" data-go="checkin">
@@ -159,137 +119,148 @@
 
           <div class="feature-card card-art" data-go="relax-corner" data-relax-tab="art">
             <div class="feature-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
             </div>
             <div class="feature-info">
-              <h4>舒壓角落：繪畫、聲景與捏捏樂</h4>
-              <p>曼陀羅、雨聲和弦番茄鐘、氣泡紙與軟綿團發洩</p>
+              <h4>舒壓角落</h4>
+              <p>靜心繪畫、療癒聲景、冥想番茄鐘與多款捏捏小物</p>
             </div>
             <span class="arrow">›</span>
           </div>
         </div>
       </section>
 
-      <!-- 頁面 1：情緒日記 -->
+      <!-- 頁面 1：情緒日記（含日記密碼鎖遮罩） -->
       <section id="checkin" class="page">
-        <div id="diary-calendar-view">
-          <div class="page-header">
-            <h2>情緒日記與心情存摺</h2>
-            <p class="subtitle">點選月曆上的任意一天，檢視回憶或點擊新增當日日記。</p>
+        <div id="diary-lock-screen" class="diary-lock-card card hidden">
+          <div class="lock-icon-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </div>
-
-          <div class="card calendar-card">
-            <div class="calendar-nav">
-              <button type="button" id="cal-prev-month" class="cal-nav-btn">‹ 上個月</button>
-              <strong id="cal-month-label" class="cal-month-title">2026年 12月</strong>
-              <button type="button" id="cal-next-month" class="cal-nav-btn">下個月 ›</button>
-            </div>
-            <div class="calendar-weekdays">
-              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
-            </div>
-            <div id="calendar-grid" class="calendar-grid"></div>
-            <div class="calendar-footer">
-              <span id="cal-selected-banner" class="cal-status-text">已選取：今天</span>
-              <button type="button" id="cal-today-btn" class="secondary-btn" style="padding: 0.28rem 0.75rem; font-size: 0.8rem;">回到今天</button>
-            </div>
+          <h3>私密日記已上鎖</h3>
+          <p>請輸入你設定的 4 位數日記密碼以開啟心情存摺</p>
+          <div class="lock-input-row">
+            <input type="password" id="diary-unlock-input" maxlength="4" inputmode="numeric" placeholder="••••" />
+            <button type="button" id="diary-unlock-btn" class="primary-btn" style="padding: 0.65rem 1.2rem;">解鎖</button>
           </div>
-
-          <div id="selected-day-entries-box" class="selected-day-section">
-            <div class="selected-day-header">
-              <h3 class="history-title" id="selected-day-heading" style="margin: 0;">當日心情紀錄</h3>
-              <button type="button" id="open-new-diary-btn" class="primary-btn" style="padding: 0.45rem 1rem; font-size: 0.86rem;">＋ 新增這天日記</button>
-            </div>
-            <div id="diary-list" class="diary-list"></div>
-          </div>
+          <p id="diary-lock-error" class="lock-error-msg hidden">密碼不正確，請再試一次</p>
         </div>
 
-        <div id="diary-editor-wrapper" class="hidden">
-          <div class="editor-topbar">
-            <button type="button" id="back-to-calendar-btn" class="secondary-btn">‹ 返回月曆</button>
-            <span id="editor-mode-title" class="stage-title">新增日記</span>
-          </div>
-
-          <div class="stress-box">
-            <div class="stress-top">
-              <span>此刻的緊繃程度</span>
-              <span class="stress-pill"><strong id="stress-val">5</strong> / 10</span>
-            </div>
-            <input type="range" id="stress-slider" min="1" max="10" value="5" />
-            <div class="stress-hints">
-              <span>很放鬆</span>
-              <span>有點累</span>
-              <span>快撐不住</span>
+        <div id="diary-unlocked-content">
+          <div id="diary-calendar-view">
+            <div class="page-header">
+              <h2>情緒日記與心情存摺</h2>
+              <p class="subtitle">點選月曆上的任意一天，檢視回憶或點擊新增當日日記。</p>
             </div>
 
-            <div class="mood-tag-section merged-in-card">
-              <span class="mood-tag-label">心情標籤（可複選或自行新增）：</span>
-              <div id="mood-tags-container" class="mood-tags-grid">
-                <button type="button" class="mood-tag" data-mood="平靜">平靜</button>
-                <button type="button" class="mood-tag" data-mood="開心">開心</button>
-                <button type="button" class="mood-tag" data-mood="疲憊">疲憊</button>
-                <button type="button" class="mood-tag" data-mood="焦慮">焦慮</button>
-                <button type="button" class="mood-tag" data-mood="委屈">委屈</button>
-                <button type="button" class="mood-tag" data-mood="煩躁">煩躁</button>
-                <button type="button" class="mood-tag" data-mood="感動">感動</button>
-                <button type="button" class="mood-tag" data-mood="迷惘">迷惘</button>
+            <div class="card calendar-card">
+              <div class="calendar-nav">
+                <button type="button" id="cal-prev-month" class="cal-nav-btn">‹ 上個月</button>
+                <strong id="cal-month-label" class="cal-month-title">2026年 12月</strong>
+                <button type="button" id="cal-next-month" class="cal-nav-btn">下個月 ›</button>
               </div>
-
-              <div class="custom-tag-row">
-                <input type="text" id="custom-mood-input" maxlength="10" placeholder="自訂標籤（如：小確幸、放空...）" />
-                <button type="button" id="add-mood-tag-btn" class="add-tag-btn">＋ 新增</button>
+              <div class="calendar-weekdays">
+                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+              </div>
+              <div id="calendar-grid" class="calendar-grid"></div>
+              <div class="calendar-footer">
+                <span id="cal-selected-banner" class="cal-status-text">已選取：今天</span>
+                <button type="button" id="cal-today-btn" class="secondary-btn" style="padding: 0.28rem 0.75rem; font-size: 0.8rem;">回到今天</button>
               </div>
             </div>
-          </div>
 
-          <div id="crisis-support-banner" class="crisis-banner hidden" role="alert">
-            <div class="crisis-header">
-              <span>我們很在乎你，你不是一個人</span>
-              <button type="button" id="close-crisis-btn" class="crisis-close">✕</button>
-            </div>
-            <p class="crisis-desc">看得出你現在承受著很大的痛苦與壓力。如果覺得快撐不住了，請讓專業且溫柔的人陪你說說話：</p>
-            <div class="crisis-hotlines">
-              <a href="tel:1925" class="hotline-pill">衛福部 1925 安心專線（24H 免費）</a>
-              <a href="tel:1995" class="hotline-pill">1995 生命線協談專線</a>
-              <a href="tel:1980" class="hotline-pill">1980 張老師輔導專線</a>
+            <div id="selected-day-entries-box" class="selected-day-section">
+              <div class="selected-day-header">
+                <h3 class="history-title" id="selected-day-heading" style="margin: 0;">當日心情紀錄</h3>
+                <button type="button" id="open-new-diary-btn" class="primary-btn" style="padding: 0.45rem 1rem; font-size: 0.86rem;">＋ 新增這天日記</button>
+              </div>
+              <div id="diary-list" class="diary-list"></div>
             </div>
           </div>
 
-          <div class="notebook-wrapper">
-            <div class="notebook-rings" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span><span></span>
+          <div id="diary-editor-wrapper" class="hidden">
+            <div class="editor-topbar">
+              <button type="button" id="back-to-calendar-btn" class="secondary-btn">‹ 返回月曆</button>
+              <span id="editor-mode-title" class="stage-title">新增日記</span>
             </div>
 
-            <div class="notebook-paper">
-              <div class="notebook-header">
-                <span id="diary-date-label" class="notebook-date">2026-12-13</span>
-                <div style="display: flex; align-items: center; gap: 0.45rem;">
+            <!-- 改為「今日心情指數」 -->
+            <div class="stress-box">
+              <div class="stress-top">
+                <span>今日心情指數</span>
+                <span class="stress-pill"><strong id="stress-val">7</strong> / 10</span>
+              </div>
+              <input type="range" id="stress-slider" min="1" max="10" value="7" />
+              <div class="stress-hints">
+                <span>低落沉重</span>
+                <span>平靜如常</span>
+                <span>晴朗輕盈</span>
+              </div>
+
+              <div class="mood-tag-section merged-in-card">
+                <span class="mood-tag-label">心情標籤（可複選或自行新增）：</span>
+                <div id="mood-tags-container" class="mood-tags-grid">
+                  <button type="button" class="mood-tag" data-mood="平靜">平靜</button>
+                  <button type="button" class="mood-tag" data-mood="開心">開心</button>
+                  <button type="button" class="mood-tag" data-mood="疲憊">疲憊</button>
+                  <button type="button" class="mood-tag" data-mood="焦慮">焦慮</button>
+                  <button type="button" class="mood-tag" data-mood="委屈">委屈</button>
+                  <button type="button" class="mood-tag" data-mood="煩躁">煩躁</button>
+                  <button type="button" class="mood-tag" data-mood="感動">感動</button>
+                  <button type="button" class="mood-tag" data-mood="迷惘">迷惘</button>
+                </div>
+
+                <div class="custom-tag-row">
+                  <input type="text" id="custom-mood-input" maxlength="10" placeholder="自訂標籤（如：小確幸、放空...）" />
+                  <button type="button" id="add-mood-tag-btn" class="add-tag-btn">＋ 新增</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="crisis-support-banner" class="crisis-banner hidden" role="alert">
+              <div class="crisis-header">
+                <span>我們很在乎你，你不是一個人</span>
+                <button type="button" id="close-crisis-btn" class="crisis-close">✕</button>
+              </div>
+              <p class="crisis-desc">看得出你現在承受著很大的痛苦與壓力。如果覺得快撐不住了，請讓專業且溫柔的人陪你說說話：</p>
+              <div class="crisis-hotlines">
+                <a href="tel:1925" class="hotline-pill">衛福部 1925 安心專線（24H 免費）</a>
+                <a href="tel:1995" class="hotline-pill">1995 生命線協談專線</a>
+                <a href="tel:1980" class="hotline-pill">1980 張老師輔導專線</a>
+              </div>
+            </div>
+
+            <div class="notebook-wrapper">
+              <div class="notebook-rings" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+
+              <div class="notebook-paper">
+                <!-- 已移除「安心樹洞」標籤 -->
+                <div class="notebook-header">
+                  <span id="diary-date-label" class="notebook-date">2026-12-13</span>
                   <label class="photo-upload-btn" title="最多可放 10 張照片">
                     ＋ 附照片（上限10張）
                     <input type="file" id="diary-photo-input" accept="image/*" multiple hidden />
                   </label>
-                  <span class="notebook-weather">安心樹洞</span>
+                </div>
+
+                <div id="edit-mode-bar" class="edit-mode-bar hidden">
+                  <span>正在修改這篇日記...</span>
+                  <button type="button" id="cancel-edit-btn" class="cancel-edit-btn">放棄修改</button>
+                </div>
+
+                <textarea id="mood-input" class="notebook-textarea" rows="8" placeholder="親愛的自己，這一天發生了什麼讓你有感覺的事嗎？隨意寫下來吧..."></textarea>
+
+                <div id="diary-photo-section" class="hidden">
+                  <p class="photo-memory-hint">點選照片下方的按鈕，可自由決定哪幾張要加入首頁「生活微光回顧」：</p>
+                  <div id="diary-photo-preview-grid" class="photo-preview-grid"></div>
                 </div>
               </div>
-
-              <div id="edit-mode-bar" class="edit-mode-bar hidden">
-                <span>正在修改這篇日記...</span>
-                <button type="button" id="cancel-edit-btn" class="cancel-edit-btn">放棄修改</button>
-              </div>
-
-              <textarea id="mood-input" class="notebook-textarea" rows="8" placeholder="親愛的自己，這一天發生了什麼讓你有感覺的事嗎？隨意寫下來吧..."></textarea>
-
-              <div id="diary-photo-section" class="hidden">
-                <label class="pin-home-toggle">
-                  <input type="checkbox" id="pin-to-home-checkbox" />
-                  <span>將這篇照片顯示在首頁「生活微光回顧」相框</span>
-                </label>
-                <div id="diary-photo-preview-grid" class="photo-preview-grid"></div>
-              </div>
             </div>
-          </div>
 
-          <div class="diary-action-row">
-            <button id="save-diary-btn" class="primary-btn">儲存這篇日記</button>
+            <div class="diary-action-row">
+              <button id="save-diary-btn" class="primary-btn">儲存這篇日記</button>
+            </div>
           </div>
         </div>
       </section>
@@ -358,14 +329,13 @@
         </div>
       </section>
 
-      <!-- 頁面 3：舒壓角落（靜心繪畫 ＋ 療癒聲景與番茄鐘 ＋ 捏捏樂） -->
+      <!-- 頁面 3：舒壓角落 -->
       <section id="relax-corner" class="page">
         <div class="page-header">
           <h2>舒壓角落</h2>
-          <p class="subtitle">畫畫、聽雨聲配合番茄鐘，或是捏捏氣泡紙釋放緊繃。</p>
+          <p class="subtitle">選一種喜歡的方式放空、正念冥想，或是透過手部觸覺釋放緊繃。</p>
         </div>
 
-        <!-- 三合一子分頁切換器 -->
         <div class="relax-switcher" role="tablist">
           <button type="button" class="relax-tab active" data-relax-target="art">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
@@ -375,6 +345,11 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
             <span>療癒聲景</span>
             <span id="sound-playing-dot" class="playing-dot hidden" title="背景聲音播放中"></span>
+          </button>
+          <button type="button" class="relax-tab" data-relax-target="pomodoro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>冥想番茄鐘</span>
+            <span id="pomo-running-dot" class="playing-dot hidden" title="計時進行中"></span>
           </button>
           <button type="button" class="relax-tab" data-relax-target="squishy">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/></svg>
@@ -465,39 +440,15 @@
           </div>
         </div>
 
-        <!-- 子分頁 B：療癒聲景混音器 ＋ 專注與放鬆番茄鐘 -->
+        <!-- 子分頁 B：療癒聲景混音器 -->
         <div id="relax-sound-panel" class="relax-panel hidden">
-          <!-- 專注與放鬆番茄鐘卡片 -->
-          <div class="pomodoro-card card">
-            <div class="pomodoro-left">
-              <div class="highlight-pill" style="margin-bottom: 0.45rem;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span>專注與放鬆番茄鐘</span>
-              </div>
-              <div id="pomo-timer-display" class="pomo-clock">25:00</div>
-              <p id="pomo-status-text" class="pomo-sub">倒數結束時，背景白噪音與和弦會自動溫柔淡出靜音。</p>
-            </div>
-
-            <div class="pomodoro-right">
-              <div class="pomo-presets">
-                <button type="button" class="pomo-preset-btn" data-pomo-mins="15" data-pomo-label="15 分鐘放空小憩">15m 小憩</button>
-                <button type="button" class="pomo-preset-btn active" data-pomo-mins="25" data-pomo-label="25 分鐘心流專注">25m 專注</button>
-                <button type="button" class="pomo-preset-btn" data-pomo-mins="45" data-pomo-label="45 分鐘深層放鬆">45m 深眠</button>
-              </div>
-              <div class="pomo-actions">
-                <button type="button" id="pomo-start-btn" class="primary-btn" style="padding: 0.52rem 1.2rem; font-size: 0.88rem;">開始計時</button>
-                <button type="button" id="pomo-reset-btn" class="secondary-btn">重設</button>
-              </div>
-            </div>
-          </div>
-
           <div class="sound-master-bar card">
             <div>
               <strong style="font-size: 0.98rem;">環境音與療癒和弦混音器</strong>
-              <p style="margin: 0.2rem 0 0; font-size: 0.83rem; color: var(--text-light);">自由調配各聲道音量，切換到繪畫或日記時音樂會持續在背景陪伴你。</p>
+              <p style="margin: 0.2rem 0 0; font-size: 0.83rem; color: var(--text-light);">點選右側「雨夜木屋特調」或直接拖曳下方滑桿即可立即播放。</p>
             </div>
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <button type="button" id="sound-preset-rainy" class="ai-small-btn">雨夜木屋特調</button>
+              <button type="button" id="sound-preset-rainy" class="primary-btn" style="padding: 0.48rem 1rem; font-size: 0.85rem;">雨夜木屋特調</button>
               <button type="button" id="sound-stop-all" class="secondary-btn">全部靜音</button>
             </div>
           </div>
@@ -505,16 +456,99 @@
           <div id="sound-controls" class="sound-mixer-grid"></div>
         </div>
 
-        <!-- 子分頁 C：捏捏樂（療癒氣泡紙 ＋ 軟綿雲朵捏捏團） -->
+        <!-- 子分頁 C：冥想番茄鐘 -->
+        <div id="relax-pomodoro-panel" class="relax-panel hidden">
+          <div class="pomodoro-standalone-card card">
+            <div class="pomo-mode-pills">
+              <button type="button" class="pomo-preset-btn" data-pomo-mins="5" data-pomo-label="5 分鐘正念冥想">5 分鐘 · 正念冥想</button>
+              <button type="button" class="pomo-preset-btn" data-pomo-mins="15" data-pomo-label="15 分鐘放空小憩">15 分鐘 · 放空小憩</button>
+              <button type="button" class="pomo-preset-btn active" data-pomo-mins="25" data-pomo-label="25 分鐘心流專注">25 分鐘 · 心流專注</button>
+              <button type="button" class="pomo-preset-btn" data-pomo-mins="45" data-pomo-label="45 分鐘深層放鬆">45 分鐘 · 深層放鬆</button>
+            </div>
+
+            <div class="meditation-orb-stage">
+              <div id="breath-orb" class="breath-orb">
+                <div class="breath-orb-inner">
+                  <span id="breath-phase-label" class="breath-phase-tag">正念呼吸</span>
+                  <div id="pomo-timer-display" class="pomo-clock-large">25:00</div>
+                  <span id="breath-instruction-text" class="breath-sub-cue">準備好時按下開始</span>
+                </div>
+              </div>
+            </div>
+
+            <p id="pomo-status-text" class="pomo-sub-center">開始與結束時會敲響溫潤頌缽聲，並自動淡出背景聲景。</p>
+
+            <div class="pomo-controls-row">
+              <button type="button" id="pomo-start-btn" class="primary-btn" style="min-width: 135px;">開始冥想／計時</button>
+              <button type="button" id="pomo-with-rain-btn" class="ai-small-btn">搭配雨聲開始</button>
+              <button type="button" id="ring-bowl-btn" class="secondary-btn">敲一聲頌缽</button>
+              <button type="button" id="pomo-reset-btn" class="secondary-btn">重設</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 子分頁 D：捏捏樂 -->
         <div id="relax-squishy-panel" class="relax-panel hidden">
-          <div class="squishy-layout">
-            <!-- 左側：軟綿雲朵捏捏團 -->
-            <div class="card squishy-toy-card">
+          <div id="squishy-lobby">
+            <div class="feature-grid">
+              <div class="feature-card card-art" data-toy-mode="blob">
+                <div class="feature-icon-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/></svg>
+                </div>
+                <div class="feature-info">
+                  <h4>軟綿雲朵捏捏團</h4>
+                  <p>Q 彈麻糬手感，用力按壓會隨力道變形並回彈</p>
+                </div>
+                <span class="arrow">›</span>
+              </div>
+
+              <div class="feature-card card-diary" data-toy-mode="bubbles">
+                <div class="feature-icon-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>
+                </div>
+                <div class="feature-info">
+                  <h4>無限療癒氣泡紙</h4>
+                  <p>逐顆捏破享受清脆聲響，捏滿整張自動換新</p>
+                </div>
+                <span class="arrow">›</span>
+              </div>
+
+              <div class="feature-card card-chat" data-toy-mode="mokugyo">
+                <div class="feature-icon-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </div>
+                <div class="feature-info">
+                  <h4>靜心木魚敲敲樂</h4>
+                  <p>沉穩溫潤的木魚敲擊聲，每敲一下帶走一分煩躁</p>
+                </div>
+                <span class="arrow">›</span>
+              </div>
+
+              <div class="feature-card card-sound" data-toy-mode="switches">
+                <div class="feature-icon-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="12" x="3" y="6" rx="2"/><path d="M7 10h.01"/><path d="M11 10h.01"/><path d="M15 10h.01"/><path d="M7 14h10"/></svg>
+                </div>
+                <div class="feature-info">
+                  <h4>機械鍵盤舒壓軸</h4>
+                  <p>擬真清脆段落感按鍵陣列，專治手癢與思緒卡頓</p>
+                </div>
+                <span class="arrow">›</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="squishy-stage" class="hidden">
+            <div class="stage-topbar">
+              <button type="button" id="back-to-squishy-lobby" class="secondary-btn">‹ 切換其他舒壓小物</button>
+              <span id="current-toy-title" class="stage-title">軟綿雲朵捏捏團</span>
+            </div>
+
+            <div id="toy-view-blob" class="card toy-stage-card">
               <div class="highlight-card-top">
                 <span class="highlight-pill">軟綿雲朵捏捏團</span>
                 <span id="squish-count-badge" class="sound-pct-badge">已按壓 0 次</span>
               </div>
-              <p style="margin: 0 0 1rem 0; font-size: 0.84rem; color: var(--text-light);">用力點下去揉捏它，把心裡的緊繃與煩躁通通擠出去。</p>
+              <p class="toy-desc">點下去盡情揉捏它，也可以切換喜歡的療癒色系。</p>
               
               <div class="squishy-stage">
                 <button type="button" id="squishy-blob-btn" class="squishy-blob" aria-label="按壓軟綿團">
@@ -534,8 +568,7 @@
               </div>
             </div>
 
-            <!-- 右側：無限療癒氣泡紙 -->
-            <div class="card bubble-wrap-card">
+            <div id="toy-view-bubbles" class="card toy-stage-card hidden">
               <div class="highlight-card-top">
                 <span class="highlight-pill">療癒氣泡紙</span>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
@@ -543,20 +576,121 @@
                   <button type="button" id="reset-bubbles-btn" class="mini-ghost-btn">換一張新的</button>
                 </div>
               </div>
-              <p style="margin: 0 0 0.85rem 0; font-size: 0.84rem; color: var(--text-light);">逐顆點破享受清脆聲響，全部捏完會自動換一張全新的給你。</p>
+              <p class="toy-desc">逐顆點破享受清脆氣泡聲，全部捏完會自動換一張全新的給你。</p>
               <div id="bubble-wrap-grid" class="bubble-wrap-grid"></div>
+            </div>
+
+            <div id="toy-view-mokugyo" class="card toy-stage-card hidden">
+              <div class="highlight-card-top">
+                <span class="highlight-pill">靜心木魚敲敲樂</span>
+                <span id="mokugyo-count-badge" class="sound-pct-badge">已敲擊 0 下</span>
+              </div>
+              <p class="toy-desc">跟著自己的呼吸節奏輕輕敲擊，讓雜念隨著木魚聲慢慢散開。</p>
+
+              <div class="mokugyo-stage">
+                <div id="mokugyo-float-area" class="mokugyo-float-area"></div>
+                <button type="button" id="mokugyo-btn" class="mokugyo-body" aria-label="敲擊木魚">
+                  <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 52 C18 30, 38 16, 62 16 C88 16, 104 32, 100 54 C96 72, 76 76, 56 76 C34 76, 25 66, 22 52 Z" fill="#f3e6cf" />
+                    <path d="M36 48 C52 44, 74 44, 90 49" />
+                    <circle cx="88" cy="49" r="3.5" fill="currentColor" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="toy-view-switches" class="card toy-stage-card hidden">
+              <div class="highlight-card-top">
+                <span class="highlight-pill">機械鍵盤舒壓軸</span>
+                <span id="keycap-count-badge" class="sound-pct-badge">已按壓 0 下</span>
+              </div>
+              <p class="toy-desc">不同顏色的鍵帽代表不同音高與清脆手感，隨手按壓放空大腦。</p>
+              <div id="keycap-pad-grid" class="keycap-pad-grid"></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 頁面 4：療癒追蹤 -->
+      <!-- 頁面 4：情緒足跡與個人空間設定 -->
       <section id="dashboard" class="page">
         <div class="page-header">
-          <h2>情緒與舒壓足跡</h2>
-          <p class="subtitle">每一次停下來照顧自己，都值得被記錄。</p>
+          <h2>情緒足跡與個人設定</h2>
+          <p class="subtitle">回顧心情指數變化曲線，並管理你的私密日記密碼、未來慢遞信與珍藏紀錄。</p>
         </div>
-        <canvas id="stress-chart"></canvas>
+
+        <!-- 1. 心情指數趨勢圖與統計摘要 -->
+        <div class="card" style="margin-top: 0; margin-bottom: 1.35rem;">
+          <div class="highlight-card-top">
+            <span class="highlight-pill">近期心情指數趨勢</span>
+            <span id="stats-summary-badge" class="sound-pct-badge">共 0 篇紀錄</span>
+          </div>
+          <canvas id="stress-chart"></canvas>
+          <div id="top-mood-tags-bar" class="top-tags-summary"></div>
+        </div>
+
+        <!-- 2. 個人空間與隱私設定 -->
+        <h3 class="section-label">個人空間與設定</h3>
+
+        <div class="settings-stack">
+          <!-- 設定 A：日記密碼保護 -->
+          <div class="card setting-panel-card">
+            <div class="highlight-card-top">
+              <span class="highlight-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>日記隱私密碼鎖</span>
+              </span>
+              <span id="pin-status-badge" class="sound-pct-badge">未設定密碼</span>
+            </div>
+            <p class="toy-desc">設定 4 位數數字密碼後，每次進入「日記」分頁都需要輸入密碼解鎖。</p>
+            <div class="pin-setting-row">
+              <input type="password" id="new-diary-pin-input" maxlength="4" inputmode="numeric" placeholder="輸入 4 位數字密碼" />
+              <button type="button" id="save-diary-pin-btn" class="primary-btn" style="padding: 0.5rem 1.05rem; font-size: 0.85rem;">儲存密碼</button>
+              <button type="button" id="remove-diary-pin-btn" class="secondary-btn hidden">移除密碼</button>
+            </div>
+          </div>
+
+          <!-- 設定 B：給未來的慢遞信 -->
+          <div class="card setting-panel-card">
+            <div class="highlight-card-top">
+              <span class="highlight-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span>給未來的慢遞信</span>
+              </span>
+              <button type="button" id="toggle-letter-form-btn" class="ai-small-btn" style="padding: 0.32rem 0.85rem; font-size: 0.8rem;">＋ 寫一封未來信</button>
+            </div>
+
+            <div id="future-letter-composer" class="future-composer hidden">
+              <div class="future-date-row">
+                <label for="future-unlock-date">預計拆封日期：</label>
+                <input type="date" id="future-unlock-date" />
+              </div>
+              <textarea id="future-letter-input" rows="3" placeholder="寫一段話給未來的自己吧，例如期許、安慰，或想提醒自己的事..."></textarea>
+              <div class="future-composer-actions">
+                <button type="button" id="cancel-letter-btn" class="mini-ghost-btn">取消</button>
+                <button type="button" id="seal-letter-btn" class="primary-btn" style="padding: 0.45rem 1rem; font-size: 0.84rem;">封存進時間膠囊</button>
+              </div>
+            </div>
+
+            <div id="future-letters-list" class="future-letters-list"></div>
+          </div>
+
+          <!-- 設定 C：我的珍藏櫃（收藏的日記 ＋ 收藏的每日鼓勵） -->
+          <div class="card setting-panel-card">
+            <div class="highlight-card-top">
+              <span class="highlight-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                <span>我的珍藏櫃</span>
+              </span>
+              <div class="bookmark-tabs">
+                <button type="button" class="bm-tab active" data-bm-target="diaries">收藏的日記</button>
+                <button type="button" class="bm-tab" data-bm-target="quotes">收藏的每日鼓勵</button>
+              </div>
+            </div>
+
+            <div id="bookmarked-diaries-panel" class="bookmark-list-box"></div>
+            <div id="bookmarked-quotes-panel" class="bookmark-list-box hidden"></div>
+          </div>
+        </div>
       </section>
     </main>
 
