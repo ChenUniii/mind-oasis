@@ -14,14 +14,14 @@
     <!-- 頂部極簡 App 標題列 -->
     <header class="app-topbar">
       <div class="brand">
-        <span class="brand-icon">🌿</span>
+        <svg class="brand-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
         <span class="brand-name">MindOasis</span>
       </div>
       <span class="date-badge" id="today-date">今日</span>
     </header>
 
     <main class="app-content">
-      <!-- 🏠 頁面 0：暖心首頁（App 主畫面） -->
+      <!-- 頁面 0：暖心首頁 -->
       <section id="home" class="page active">
         <div class="welcome-banner">
           <p class="greeting" id="greeting-text">嗨，今天過得還好嗎？</p>
@@ -33,181 +33,355 @@
         
         <div class="feature-grid">
           <div class="feature-card card-diary" data-go="checkin">
-            <div class="feature-emoji">📔</div>
+            <div class="feature-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            </div>
             <div class="feature-info">
-              <h4>寫一篇情緒日記</h4>
-              <p>把心裡的煩惱倒出來，讓 AI 溫柔陪你梳理思緒</p>
+              <h4>情緒日記與心情月曆</h4>
+              <p>點選日期寫下故事與照片，打造專屬心情存摺</p>
             </div>
             <span class="arrow">›</span>
           </div>
 
-          <div class="feature-card card-art" data-go="mandala">
-            <div class="feature-emoji">🎨</div>
+          <div class="feature-card card-chat" data-go="chat-page">
+            <div class="feature-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
             <div class="feature-info">
-              <h4>曼陀羅靜心塗鴉</h4>
-              <p>隨手畫出對稱幾何花紋，在色彩流動中放空大腦</p>
+              <h4>安心樹洞 AI 陪聊</h4>
+              <p>隨時找一位不批判、懂心理學的夥伴溫柔梳理思緒</p>
             </div>
             <span class="arrow">›</span>
           </div>
 
-          <div class="feature-card card-sound" data-go="sound">
-            <div class="feature-emoji">🎵</div>
+          <div class="feature-card card-art" data-go="relax-corner" data-relax-tab="art">
+            <div class="feature-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            </div>
             <div class="feature-info">
-              <h4>療癒和弦與白噪音</h4>
-              <p>調配專屬雨聲與溫暖吉他和弦，安撫緊繃神經</p>
+              <h4>舒壓角落：靜心繪畫</h4>
+              <p>曼陀羅、魔法填色與星空光軌，在色彩流動中放空</p>
+            </div>
+            <span class="arrow">›</span>
+          </div>
+
+          <div class="feature-card card-sound" data-go="relax-corner" data-relax-tab="sound">
+            <div class="feature-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
+            <div class="feature-info">
+              <h4>舒壓角落：療癒聲景</h4>
+              <p>自由混音雨聲、風聲與溫暖和弦，安撫緊繃神經</p>
             </div>
             <span class="arrow">›</span>
           </div>
         </div>
       </section>
 
-      <!-- 📔 頁面 1：情緒日記 -->
+      <!-- 頁面 1：情緒日記 -->
       <section id="checkin" class="page">
-        
-        <div class="page-header">
-          <h2>今日情緒日記</h2>
-          <p class="subtitle">這裡很安全，把想說的話都留在紙上吧。</p>
-        </div>
-
-        <div class="stress-box">
-          <div class="stress-top">
-            <span>此刻的緊繃程度</span>
-            <span class="stress-pill"><strong id="stress-val">5</strong> / 10</span>
-          </div>
-          <input type="range" id="stress-slider" min="1" max="10" value="5" />
-          <div class="stress-hints">
-            <span>😌 很放鬆</span>
-            <span>😐 有點累</span>
-            <span>😣 快撐不住</span>
-          </div>
-        </div>
-
-        <div class="diary-book">
-          <div class="diary-header">
-            <span id="diary-date-label">📅 今天的日記</span>
-            <span>☁️ 安心樹洞</span>
-          </div>
-          <textarea id="mood-input" rows="6" placeholder="親愛的自己，今天發生了什麼讓你覺得煩躁、委屈或疲憊的事嗎？隨意寫下來吧..."></textarea>
-        </div>
-
-        <button id="analyze-btn" class="primary-btn full-btn">✨ 寫好了，請 AI 陪我聊聊</button>
-    
-
-        <!-- 💬 AI 心理陪伴對話區（支援多輪深聊） -->
-        <div id="ai-chat-container" class="card hidden">
-          <div id="ai-chat-history" class="chat-history"></div>
-          <div class="chat-reply-row">
-            <input type="text" id="chat-followup-input" placeholder="想繼續跟 AI 聊聊這件事嗎？輸入回覆..." />
-            <button id="send-followup-btn" class="primary-btn">送出</button>
-          </div>
-          <div style="margin-top: 0.8rem; text-align: right;">
-            <button class="secondary-btn" onclick="navigateTo('mandala')">🎨 帶著 AI 專屬引導去畫畫 ›</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 🎨 頁面 2：繪畫療癒小館（先選模式，再進入遊戲） -->
-      <section id="mandala" class="page">
-        <button class="back-btn" data-go="home">‹ 返回首頁</button>
-
-        <!-- 步驟 A：繪畫模式選擇大廳 -->
-        <div id="art-lobby">
+        <div id="diary-calendar-view">
           <div class="page-header">
-            <h2>繪畫療癒小館</h2>
-            <p class="subtitle">選一種今天想玩的舒壓畫布，不用會畫畫也能享受色彩。</p>
+            <h2>情緒日記與心情存摺</h2>
+            <p class="subtitle">點選月曆上的任意一天，檢視回憶或點擊新增當日日記。</p>
           </div>
 
-          <div class="feature-grid">
-            <div class="feature-card card-art" data-art-mode="mandala">
-              <div class="feature-emoji">🌸</div>
-              <div class="feature-info">
-                <h4>對稱曼陀羅</h4>
-                <p>多軸鏡像發光畫筆，隨手一畫就能綻放對稱花紋</p>
-              </div>
-              <span class="arrow">›</span>
+          <div class="card calendar-card">
+            <div class="calendar-nav">
+              <button type="button" id="cal-prev-month" class="cal-nav-btn">‹ 上個月</button>
+              <strong id="cal-month-label" class="cal-month-title">2026年 12月</strong>
+              <button type="button" id="cal-next-month" class="cal-nav-btn">下個月 ›</button>
             </div>
+            <div class="calendar-weekdays">
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div id="calendar-grid" class="calendar-grid"></div>
+            <div class="calendar-footer">
+              <span id="cal-selected-banner" class="cal-status-text">已選取：今天</span>
+              <button type="button" id="cal-today-btn" class="secondary-btn" style="padding: 0.28rem 0.75rem; font-size: 0.8rem;">回到今天</button>
+            </div>
+          </div>
 
-            <div class="feature-card card-diary" data-art-mode="coloring">
-              <div class="feature-emoji">🖍️</div>
-              <div class="feature-info">
-                <h4>療癒魔法填色</h4>
-                <p>挑選溫柔色票，輕點區塊為可愛插畫填上好心情</p>
-              </div>
-              <span class="arrow">›</span>
+          <div id="selected-day-entries-box" class="selected-day-section">
+            <div class="selected-day-header">
+              <h3 class="history-title" id="selected-day-heading" style="margin: 0;">當日心情紀錄</h3>
+              <button type="button" id="open-new-diary-btn" class="primary-btn" style="padding: 0.45rem 1rem; font-size: 0.86rem;">＋ 新增這天日記</button>
             </div>
-
-            <div class="feature-card card-sound" data-art-mode="starlight">
-              <div class="feature-emoji">✨</div>
-              <div class="feature-info">
-                <h4>星空流光塗鴉</h4>
-                <p>在夜空中灑下會閃爍呼吸的漸層星塵與光軌</p>
-              </div>
-              <span class="arrow">›</span>
-            </div>
+            <div id="diary-list" class="diary-list"></div>
           </div>
         </div>
 
-        <!-- 步驟 B：實際畫布遊戲舞台（點選卡片後才顯示） -->
-        <div id="art-stage" class="hidden">
-          <div class="stage-topbar">
-            <button id="back-to-art-lobby" class="secondary-btn">‹ 切換其他畫法</button>
-            <span id="current-art-title" class="stage-title">🌸 對稱曼陀羅</span>
+        <div id="diary-editor-wrapper" class="hidden">
+          <div class="editor-topbar">
+            <button type="button" id="back-to-calendar-btn" class="secondary-btn">‹ 返回月曆</button>
+            <span id="editor-mode-title" class="stage-title">新增日記</span>
           </div>
 
-          <!-- 共用療癒調色盤 + 模式專屬控制項 -->
-          <div class="controls">
-            <div class="palette-row" id="preset-colors">
-              <button class="swatch active" data-color="#7fb069" style="background:#7fb069" title="森林綠"></button>
-              <button class="swatch" data-color="#f4a261" style="background:#f4a261" title="暖橘杏"></button>
-              <button class="swatch" data-color="#e76f51" style="background:#e76f51" title="珊瑚粉"></button>
-              <button class="swatch" data-color="#8ecae6" style="background:#8ecae6" title="晴空藍"></button>
-              <button class="swatch" data-color="#cdb4db" style="background:#cdb4db" title="薰衣草"></button>
-              <button class="swatch" data-color="#ffe66d" style="background:#ffe66d" title="星光黃"></button>
-              <label class="control-pill" title="自訂顏色">🎨 <input type="color" id="brush-color" value="#7fb069" /></label>
+          <div class="stress-box">
+            <div class="stress-top">
+              <span>此刻的緊繃程度</span>
+              <span class="stress-pill"><strong id="stress-val">5</strong> / 10</span>
+            </div>
+            <input type="range" id="stress-slider" min="1" max="10" value="5" />
+            <div class="stress-hints">
+              <span>很放鬆</span>
+              <span>有點累</span>
+              <span>快撐不住</span>
             </div>
 
-            <!-- 曼陀羅專屬控制 -->
-            <label class="control-pill mode-opt" data-for="mandala">對稱軸：
-              <select id="symmetry-count">
-                <option value="6">6 軸</option>
-                <option value="8" selected>8 軸</option>
-                <option value="12">12 軸</option>
-              </select>
-            </label>
+            <div class="mood-tag-section merged-in-card">
+              <span class="mood-tag-label">心情標籤（可複選或自行新增）：</span>
+              <div id="mood-tags-container" class="mood-tags-grid">
+                <button type="button" class="mood-tag" data-mood="平靜">平靜</button>
+                <button type="button" class="mood-tag" data-mood="開心">開心</button>
+                <button type="button" class="mood-tag" data-mood="疲憊">疲憊</button>
+                <button type="button" class="mood-tag" data-mood="焦慮">焦慮</button>
+                <button type="button" class="mood-tag" data-mood="委屈">委屈</button>
+                <button type="button" class="mood-tag" data-mood="煩躁">煩躁</button>
+                <button type="button" class="mood-tag" data-mood="感動">感動</button>
+                <button type="button" class="mood-tag" data-mood="迷惘">迷惘</button>
+              </div>
 
-            <!-- 填色遊戲專屬控制 -->
-            <label class="control-pill mode-opt hidden" data-for="coloring">圖案：
-              <select id="coloring-template">
-                <option value="plant">🌱 療癒小盆栽</option>
-                <option value="moon">🌙 雲朵與彎月</option>
-              </select>
-            </label>
-
-            <button id="clear-canvas" class="secondary-btn">🍃 重置畫布</button>
+              <div class="custom-tag-row">
+                <input type="text" id="custom-mood-input" maxlength="10" placeholder="自訂標籤（如：小確幸、放空...）" />
+                <button type="button" id="add-mood-tag-btn" class="add-tag-btn">＋ 新增</button>
+              </div>
+            </div>
           </div>
-     <!-- 🌿 正念繪畫引導小紙條 -->
-     <div class="mindful-prompt-box">
-       <span class="prompt-icon">💭</span>
-       <p id="art-guide-text" class="prompt-text">閉上眼深呼吸一次，試著把你現在的心情，變成一種形狀或線條畫出來。</p>
-       <button id="next-guide-btn" class="prompt-refresh-btn" title="換一句引導">🔄 換一句</button>
-    
-          <canvas id="mandala-canvas"></canvas>
+
+          <div id="crisis-support-banner" class="crisis-banner hidden" role="alert">
+            <div class="crisis-header">
+              <span>我們很在乎你，你不是一個人</span>
+              <button type="button" id="close-crisis-btn" class="crisis-close">✕</button>
+            </div>
+            <p class="crisis-desc">看得出你現在承受著很大的痛苦與壓力。如果覺得快撐不住了，請讓專業且溫柔的人陪你說說話：</p>
+            <div class="crisis-hotlines">
+              <a href="tel:1925" class="hotline-pill">衛福部 1925 安心專線（24H 免費）</a>
+              <a href="tel:1995" class="hotline-pill">1995 生命線協談專線</a>
+              <a href="tel:1980" class="hotline-pill">1980 張老師輔導專線</a>
+            </div>
+          </div>
+
+          <div class="notebook-wrapper">
+            <div class="notebook-rings" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <div class="notebook-paper">
+              <div class="notebook-header">
+                <span id="diary-date-label" class="notebook-date">2026-12-13</span>
+                <div style="display: flex; align-items: center; gap: 0.45rem;">
+                  <label class="photo-upload-btn" title="最多可放 10 張照片">
+                    ＋ 附照片（上限10張）
+                    <input type="file" id="diary-photo-input" accept="image/*" multiple hidden />
+                  </label>
+                  <span class="notebook-weather">安心樹洞</span>
+                </div>
+              </div>
+
+              <div id="edit-mode-bar" class="edit-mode-bar hidden">
+                <span>正在修改這篇日記...</span>
+                <button type="button" id="cancel-edit-btn" class="cancel-edit-btn">放棄修改</button>
+              </div>
+
+              <textarea id="mood-input" class="notebook-textarea" rows="8" placeholder="親愛的自己，這一天發生了什麼讓你有感覺的事嗎？隨意寫下來吧..."></textarea>
+
+              <div id="diary-photo-preview-grid" class="photo-preview-grid hidden"></div>
+            </div>
+          </div>
+
+          <div class="diary-action-row">
+            <button id="save-diary-btn" class="primary-btn">儲存這篇日記</button>
+          </div>
         </div>
       </section>
 
-      <!-- 🎵 頁面 3：聲景混音 -->
-      <section id="sound" class="page">
-        
+      <!-- 頁面 2：精緻療癒諮詢室風「安心樹洞 AI 陪聊」 -->
+      <section id="chat-page" class="page">
+        <div id="chat-crisis-banner" class="crisis-banner hidden" role="alert">
+          <div class="crisis-header">
+            <span>我們很在乎你，你不是一個人</span>
+            <button type="button" id="close-chat-crisis-btn" class="crisis-close">✕</button>
+          </div>
+          <p class="crisis-desc">看得出你現在承受著很大的痛苦與壓力。如果覺得快撐不住了，請讓專業且溫柔的人陪你說說話：</p>
+          <div class="crisis-hotlines">
+            <a href="tel:1925" class="hotline-pill">衛福部 1925 安心專線（24H 免費）</a>
+            <a href="tel:1995" class="hotline-pill">1995 生命線協談專線</a>
+            <a href="tel:1980" class="hotline-pill">1980 張老師輔導專線</a>
+          </div>
+        </div>
+
+        <div class="chat-shell-container">
+          <!-- 聊天室頂部夥伴資訊與工具列 -->
+          <div class="chat-shell-header">
+            <div class="companion-profile">
+              <div class="companion-avatar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+              </div>
+              <div>
+                <div class="companion-name-row">
+                  <strong>安心樹洞夥伴</strong>
+                  <span class="online-badge"><i class="online-dot"></i>隨時都在</span>
+                </div>
+                <p class="companion-sub">不用整理好思緒再開口，這裡沒有對錯與批判</p>
+              </div>
+            </div>
+
+            <div class="chat-header-actions">
+              <button type="button" id="import-latest-diary-btn" class="header-chip-btn" title="帶入最新一篇日記與 AI 聊聊">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span>帶入最新日記</span>
+              </button>
+              <button type="button" id="clear-chat-btn" class="header-chip-btn" title="清空目前對話重新開始">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>新對話</span>
+              </button>
+              <button type="button" class="header-chip-btn accent" onclick="navigateTo('relax-corner')" title="前往舒壓角落畫畫或聽音樂">
+                <span>去舒壓角落 ›</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 對話訊息流區域 -->
+          <div id="ai-chat-history" class="chat-stream"></div>
+
+          <!-- 底部靈感標籤與懸浮膠囊輸入列 -->
+          <div class="chat-composer-area">
+            <div class="chat-starters-scroll">
+              <button type="button" class="starter-chip" data-starter="最近覺得壓力好大，事情多到不知道從哪裡開始">最近壓力好大，喘不過氣</button>
+              <button type="button" class="starter-chip" data-starter="今天發生了一件讓我覺得有點委屈的小事">今天遇到讓我委屈的事</button>
+              <button type="button" class="starter-chip" data-starter="其實我也說不上來為什麼，就是覺得很疲憊、提不起勁">說不上來，就是覺得很累</button>
+            </div>
+
+            <div class="chat-capsule-bar">
+              <input type="text" id="chat-followup-input" placeholder="寫下你想說的話..." autocomplete="off" />
+              <button type="button" id="send-followup-btn" class="send-circle-btn" title="送出訊息">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 頁面 3：舒壓角落（靜心繪畫 ＋ 療癒聲景） -->
+      <section id="relax-corner" class="page">
         <div class="page-header">
-          <h2>療癒和弦與聲景混音</h2>
-          <p class="subtitle">戴上耳機，為現在的心情調一杯聲音特調。</p>
+          <h2>舒壓角落</h2>
+          <p class="subtitle">選一種喜歡的方式放空大腦，也可以邊聽白噪音邊畫畫。</p>
         </div>
-        <div id="sound-controls"></div>
+
+        <div class="relax-switcher" role="tablist">
+          <button type="button" class="relax-tab active" data-relax-target="art">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span>靜心繪畫</span>
+          </button>
+          <button type="button" class="relax-tab" data-relax-target="sound">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span>療癒聲景</span>
+            <span id="sound-playing-dot" class="playing-dot hidden" title="背景聲音播放中"></span>
+          </button>
+        </div>
+
+        <div id="relax-art-panel" class="relax-panel">
+          <div id="art-lobby">
+            <div class="feature-grid">
+              <div class="feature-card card-art" data-art-mode="mandala">
+                <div class="feature-icon-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/></svg>
+                </div>
+                <div class="feature-info">
+                  <h4>對稱曼陀羅</h4>
+                  <p>多軸鏡像發光畫筆，隨手一畫就能綻放對稱花紋</p>
+                </div>
+                <span class="arrow">›</span>
+              </div>
+
+              <div class="feature-card card-diary" data-art-mode="coloring">
+                <div class="feature-icon-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>
+                </div>
+                <div class="feature-info">
+                  <h4>療癒魔法填色</h4>
+                  <p>挑選溫柔色票，輕點區塊為可愛插畫填上好心情</p>
+                </div>
+                <span class="arrow">›</span>
+              </div>
+
+              <div class="feature-card card-sound" data-art-mode="starlight">
+                <div class="feature-icon-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                </div>
+                <div class="feature-info">
+                  <h4>星空流光塗鴉</h4>
+                  <p>在夜空中灑下會閃爍呼吸的漸層星塵與光軌</p>
+                </div>
+                <span class="arrow">›</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="art-stage" class="hidden">
+            <div class="stage-topbar">
+              <button id="back-to-art-lobby" class="secondary-btn">‹ 切換其他畫法</button>
+              <span id="current-art-title" class="stage-title">對稱曼陀羅</span>
+            </div>
+
+            <div class="controls">
+              <div class="palette-row" id="preset-colors">
+                <button class="swatch active" data-color="#7fb069" style="background:#7fb069" title="森林綠"></button>
+                <button class="swatch" data-color="#f4a261" style="background:#f4a261" title="暖橘杏"></button>
+                <button class="swatch" data-color="#e76f51" style="background:#e76f51" title="珊瑚粉"></button>
+                <button class="swatch" data-color="#8ecae6" style="background:#8ecae6" title="晴空藍"></button>
+                <button class="swatch" data-color="#cdb4db" style="background:#cdb4db" title="薰衣草"></button>
+                <button class="swatch" data-color="#ffe66d" style="background:#ffe66d" title="星光黃"></button>
+                <label class="control-pill" title="自訂顏色">自訂 <input type="color" id="brush-color" value="#7fb069" /></label>
+              </div>
+
+              <label class="control-pill mode-opt" data-for="mandala">對稱軸：
+                <select id="symmetry-count">
+                  <option value="6">6 軸</option>
+                  <option value="8" selected>8 軸</option>
+                  <option value="12">12 軸</option>
+                </select>
+              </label>
+
+              <label class="control-pill mode-opt hidden" data-for="coloring">圖案：
+                <select id="coloring-template">
+                  <option value="plant">療癒小盆栽</option>
+                  <option value="moon">雲朵與彎月</option>
+                </select>
+              </label>
+
+              <button id="clear-canvas" class="secondary-btn">重置畫布</button>
+            </div>
+
+            <div class="mindful-prompt-box">
+              <p id="art-guide-text" class="prompt-text">閉上眼深呼吸一次，試著把你現在的心情，變成一種形狀或線條畫出來。</p>
+              <button id="next-guide-btn" class="prompt-refresh-btn" title="換一句引導">換一句</button>
+            </div>
+
+            <canvas id="mandala-canvas"></canvas>
+          </div>
+        </div>
+
+        <div id="relax-sound-panel" class="relax-panel hidden">
+          <div class="sound-master-bar card">
+            <div>
+              <strong style="font-size: 0.98rem;">環境音與療癒和弦混音器</strong>
+              <p style="margin: 0.2rem 0 0; font-size: 0.83rem; color: var(--text-light);">自由調配各聲道音量，切換到繪畫或日記時音樂會持續在背景陪伴你。</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button type="button" id="sound-preset-rainy" class="ai-small-btn">雨夜木屋特調</button>
+              <button type="button" id="sound-stop-all" class="secondary-btn">全部靜音</button>
+            </div>
+          </div>
+
+          <div id="sound-controls" class="sound-mixer-grid"></div>
+        </div>
       </section>
 
-      <!-- 📊 頁面 4：療癒追蹤 -->
+      <!-- 頁面 4：療癒追蹤 -->
       <section id="dashboard" class="page">
-        
         <div class="page-header">
           <h2>情緒與舒壓足跡</h2>
           <p class="subtitle">每一次停下來照顧自己，都值得被記錄。</p>
@@ -216,26 +390,26 @@
       </section>
     </main>
 
-    <!-- 📱 底部 App 懸浮導覽列（Bottom Tab Bar） -->
+    <!-- 底部極簡懸浮導覽列 -->
     <nav class="bottom-nav">
       <button class="nav-item active" data-go="home">
-        <span class="nav-icon">🏠</span>
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>首頁</span>
       </button>
       <button class="nav-item" data-go="checkin">
-        <span class="nav-icon">📔</span>
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
         <span>日記</span>
       </button>
-      <button class="nav-item" data-go="mandala">
-        <span class="nav-icon">🎨</span>
-        <span>繪畫</span>
+      <button class="nav-item" data-go="chat-page">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>樹洞</span>
       </button>
-      <button class="nav-item" data-go="sound">
-        <span class="nav-icon">🎵</span>
-        <span>聲景</span>
+      <button class="nav-item" data-go="relax-corner">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <span>舒壓角落</span>
       </button>
       <button class="nav-item" data-go="dashboard">
-        <span class="nav-icon">📊</span>
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
         <span>足跡</span>
       </button>
     </nav>
