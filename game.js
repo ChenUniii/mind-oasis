@@ -1,5 +1,5 @@
 // ==========================================
-// 模組二：繪畫療癒小館（曼陀羅 / 魔法填色 / 星空流光）
+// 模組二：繪畫療癒小館（曼陀羅 / 魔法填色 / 星空流光 ＋ 正念引導）
 // ==========================================
 (function initArtStudio() {
   const lobby = document.getElementById('art-lobby');
@@ -14,6 +14,52 @@
   const symmetrySelect = document.getElementById('symmetry-count');
   const templateSelect = document.getElementById('coloring-template');
   const clearBtn = document.getElementById('clear-canvas');
+
+  // 正念繪畫引導元件
+  const guideTextEl = document.getElementById('art-guide-text');
+  const nextGuideBtn = document.getElementById('next-guide-btn');
+  let guideIndex = 0;
+
+  const mindfulGuides = {
+    mandala: [
+      '「感受一下你現在身處的空間，把這份安全感畫進圓心裡。」',
+      '「如果現在的心情是一種線條，它會是急促的鋸齒，還是柔和的波浪？試著畫出來吧。」',
+      '「不用追求畫得完美，讓手跟著呼吸的速度慢慢滑動就好。」',
+      '「想像把腦袋裡打結的思緒，一圈一圈展開成對稱的花朵。」'
+    ],
+    coloring: [
+      '「憑直覺選一個現在最吸引你的顏色，不用管現實中它應該是什麼顏色。」',
+      '「專注在把顏色填滿格子的過程，讓大腦暫時從繁雜的待辦事項中休息。」',
+      '「如果今天有點疲憊，試著用溫暖的暖橘或星光黃替畫面點亮一點光。」'
+    ],
+    starlight: [
+      '「想像這片夜空能接住你所有的情緒，隨手灑下一片屬於你的星光吧。」',
+      '「看著光點慢慢浮起又淡去，就像讓緊繃的壓力跟著呼吸一起散開。」',
+      '「在夜空中畫出一道流星軌跡，在心裡默默對自己說一聲：辛苦了。」'
+    ]
+  };
+
+  function updateGuidePrompt(advance = false) {
+    if (!guideTextEl) return;
+
+    // 優先讀取從「情緒日記」生成的專屬 AI 引導語
+    const aiCustomGuides = JSON.parse(localStorage.getItem('mindOasis_aiArtGuides') || 'null');
+    const defaultList = mindfulGuides[currentMode] || mindfulGuides.mandala;
+    const list = (aiCustomGuides && aiCustomGuides.length > 0) ? aiCustomGuides : defaultList;
+
+    if (advance) {
+      guideIndex = (guideIndex + 1) % list.length;
+    } else {
+      guideIndex = 0;
+    }
+
+    const prefix = (aiCustomGuides && aiCustomGuides.length > 0) ? '✨ 專屬引導：' : '';
+    guideTextEl.textContent = prefix + list[guideIndex];
+  }
+
+  if (nextGuideBtn) {
+    nextGuideBtn.addEventListener('click', () => updateGuidePrompt(true));
+  }
 
   let currentMode = 'mandala'; // 'mandala' | 'coloring' | 'starlight'
   let isDrawing = false;
@@ -39,6 +85,8 @@
 
   // 2. 調整畫布尺寸並依目前模式初始化畫面
   function setupCanvasForMode() {
+    updateGuidePrompt(false);
+
     if (animFrameId) {
       cancelAnimationFrame(animFrameId);
       animFrameId = null;
@@ -73,7 +121,6 @@
       currentMode = card.dataset.artMode;
       stageTitle.textContent = modeNames[currentMode];
 
-      // 顯示對應模式的專屬控制項
       document.querySelectorAll('.mode-opt').forEach(opt => {
         opt.classList.toggle('hidden', opt.dataset.for !== currentMode);
       });
@@ -81,7 +128,6 @@
       lobby.classList.add('hidden');
       stage.classList.remove('hidden');
 
-      // 等畫面顯示後立刻抓出實際寬高並初始化畫布
       requestAnimationFrame(() => {
         setupCanvasForMode();
       });
@@ -175,7 +221,6 @@
     const cx = w / 2;
     const cy = h / 2;
 
-    // 先填滿純白底色（確保像素填色演算法邊界精準）
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, w, h);
 
@@ -185,8 +230,6 @@
     ctx.lineJoin = 'round';
 
     if (type === 'plant') {
-      // 可愛微笑小盆栽線稿
-      // 花盆主體
       ctx.beginPath();
       ctx.moveTo(cx - 75, cy + 30);
       ctx.lineTo(cx + 75, cy + 30);
@@ -195,33 +238,26 @@
       ctx.closePath();
       ctx.stroke();
 
-      // 花盆邊緣
       ctx.beginPath();
       ctx.rect(cx - 85, cy + 10, 170, 20);
       ctx.stroke();
 
-      // 中央葉片
       ctx.beginPath();
       ctx.ellipse(cx, cy - 55, 28, 65, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // 左葉片
       ctx.beginPath();
       ctx.ellipse(cx - 55, cy - 35, 24, 52, -0.55, 0, Math.PI * 2);
       ctx.stroke();
 
-      // 右葉片
       ctx.beginPath();
       ctx.ellipse(cx + 55, cy - 35, 24, 52, 0.55, 0, Math.PI * 2);
       ctx.stroke();
     } else {
-      // 雲朵與彎月線稿
-      // 大圓月亮
       ctx.beginPath();
       ctx.arc(cx - 20, cy - 35, 70, 0, Math.PI * 2);
       ctx.stroke();
 
-      // 蓬鬆雲朵（由三個重疊圓與底部直線組成閉合區塊）
       ctx.beginPath();
       ctx.arc(cx - 55, cy + 65, 38, Math.PI * 0.5, Math.PI * 1.65);
       ctx.arc(cx, cy + 45, 48, Math.PI * 1.1, Math.PI * 1.9);
@@ -229,7 +265,6 @@
       ctx.closePath();
       ctx.stroke();
 
-      // 小星星
       drawStarOutline(cx + 95, cy - 75, 5, 24, 11);
       drawStarOutline(cx - 110, cy - 85, 5, 18, 8);
     }
@@ -250,7 +285,6 @@
     ctx.stroke();
   }
 
-  // 油漆桶區域填色演算法 (Flood Fill)
   function floodFill(startX, startY, hexColor) {
     const x0 = Math.floor(startX);
     const y0 = Math.floor(startY);
@@ -263,7 +297,6 @@
     const idx0 = (y0 * w + x0) * 4;
     const targetR = data[idx0], targetG = data[idx0 + 1], targetB = data[idx0 + 2];
 
-    // 點到深色線條框線時不填色
     if (targetR < 70 && targetG < 70 && targetB < 70) return;
 
     const fillR = parseInt(hexColor.slice(1, 3), 16);
@@ -397,7 +430,6 @@
     }
   });
 
-  // 切換對稱軸數或填色圖案時重置畫布
   if (symmetrySelect) symmetrySelect.addEventListener('change', setupCanvasForMode);
   if (templateSelect) templateSelect.addEventListener('change', setupCanvasForMode);
   if (clearBtn) clearBtn.addEventListener('click', setupCanvasForMode);

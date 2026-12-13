@@ -91,7 +91,19 @@
         </div>
 
         <button id="analyze-btn" class="primary-btn full-btn">✨ 寫好了，請 AI 陪我聊聊</button>
-        <div id="ai-response" class="card hidden"></div>
+    
+
+        <!-- 💬 AI 心理陪伴對話區（支援多輪深聊） -->
+        <div id="ai-chat-container" class="card hidden">
+          <div id="ai-chat-history" class="chat-history"></div>
+          <div class="chat-reply-row">
+            <input type="text" id="chat-followup-input" placeholder="想繼續跟 AI 聊聊這件事嗎？輸入回覆..." />
+            <button id="send-followup-btn" class="primary-btn">送出</button>
+          </div>
+          <div style="margin-top: 0.8rem; text-align: right;">
+            <button class="secondary-btn" onclick="navigateTo('mandala')">🎨 帶著 AI 專屬引導去畫畫 ›</button>
+          </div>
+        </div>
       </section>
 
       <!-- 🎨 頁面 2：繪畫療癒小館（先選模式，再進入遊戲） -->
@@ -173,7 +185,12 @@
 
             <button id="clear-canvas" class="secondary-btn">🍃 重置畫布</button>
           </div>
-
+     <!-- 🌿 正念繪畫引導小紙條 -->
+     <div class="mindful-prompt-box">
+       <span class="prompt-icon">💭</span>
+       <p id="art-guide-text" class="prompt-text">閉上眼深呼吸一次，試著把你現在的心情，變成一種形狀或線條畫出來。</p>
+       <button id="next-guide-btn" class="prompt-refresh-btn" title="換一句引導">🔄 換一句</button>
+    
           <canvas id="mandala-canvas"></canvas>
         </div>
       </section>

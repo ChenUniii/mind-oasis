@@ -537,3 +537,76 @@ input[type="range"] {
   outline: 2.5px solid var(--text);
   transform: scale(1.12);
 }
+/* 💬 日記 AI 陪聊對話氣泡與 API 設定 */
+.api-setting-box {
+  margin-top: 1rem;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 1rem;
+  font-size: 0.88rem;
+  color: var(--text-light);
+}
+
+.api-setting-box summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.api-input-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.api-input-row input {
+  flex: 1;
+  padding: 0.5rem 0.8rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.chat-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 360px;
+  overflow-y: auto;
+  margin-bottom: 0.9rem;
+}
+
+.chat-bubble {
+  padding: 0.85rem 1.05rem;
+  border-radius: var(--radius-md);
+  line-height: 1.65;
+  font-size: 0.95rem;
+  white-space: pre-wrap;
+}
+
+.chat-bubble.ai {
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  align-self: flex-start;
+  max-width: 92%;
+}
+
+.chat-bubble.user {
+  background: var(--primary);
+  color: #ffffff;
+  align-self: flex-end;
+  max-width: 85%;
+}
+
+.chat-reply-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat-reply-row input {
+  flex: 1;
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+}
