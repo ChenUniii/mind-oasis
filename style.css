@@ -1,0 +1,40 @@
+:root {
+  --bg: #f6f8f5;
+  --card: #ffffff;
+  --primary: #5f8d4e;
+  --text: #2c3e2d;
+  --border: #dce5d8;
+}
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+.navbar {
+  background: var(--card);
+  padding: 1rem 2rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.navbar h1 { margin: 0; font-size: 1.25rem; color: var(--primary); }
+nav { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.tab-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  cursor: pointer;
+  color: var(--text);
+}
+.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.container { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+.tab-section { display: none; background: var(--card); padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+.tab-section.active { display: block; }
+textarea { width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 10px; margin: 1rem 0; font-size: 1rem; }
+.primary-btn { background: var(--primary); color: #fff; border: none; padding: 0.7rem 1.4rem; border-radius: 10px; cursor: pointer; font-size: 1rem; }
+.secondary-btn { background: #e8efe5; color: var(--text); border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
+.controls { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+#mandala-canvas { border: 1px solid var(--border); border-radius: 12px; background: #1e2420; display: block; margin: 0 auto; max-width: 100%; cursor: crosshair; }
+.card { margin-top: 1rem; padding: 1rem; background: #f0f5ee; border-radius: 10px; line-height: 1.6; }
+.hidden { display: none; }

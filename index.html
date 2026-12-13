@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindOasis｜多感官情緒覺察與藝術療癒系統</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <h1>🌿 MindOasis 心靈綠洲</h1>
+    <nav>
+      <button class="tab-btn active" data-target="checkin">1. 情緒覺察</button>
+      <button class="tab-btn" data-target="mandala">2. 曼陀羅繪畫</button>
+      <button class="tab-btn" data-target="sound">3. 聲景混音</button>
+      <button class="tab-btn" data-target="dashboard">4. 療癒追蹤</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 模組 1：情緒覺察與 AI 引導 -->
+    <section id="checkin" class="tab-section active">
+      <h2>今日情緒覺察</h2>
+      <p>現在的壓力指數（1 = 非常放鬆，10 = 極度緊繃）：<strong id="stress-val">5</strong></p>
+      <input type="range" id="stress-slider" min="1" max="10" value="5" />
+      <textarea id="mood-input" rows="4" placeholder="寫下讓你煩惱或想梳理的事..."></textarea>
+      <button id="analyze-btn" class="primary-btn">開始 AI 認知梳理</button>
+      <div id="ai-response" class="card hidden"></div>
+    </section>
+
+    <!-- 模組 2：繪畫舒壓 -->
+    <section id="mandala" class="tab-section">
+      <h2>對稱曼陀羅舒壓畫布</h2>
+      <p>隨意滑動游標，讓色彩自然綻放，專注於當下的呼吸。</p>
+      <div class="controls">
+        <label>畫筆顏色：<input type="color" id="brush-color" value="#7fb069" /></label>
+        <label>對稱軸數：
+          <select id="symmetry-count">
+            <option value="6">6 軸</option>
+            <option value="8" selected>8 軸</option>
+            <option value="12">12 軸</option>
+          </select>
+        </label>
+        <button id="clear-canvas" class="secondary-btn">釋放並清空畫布</button>
+      </div>
+      <canvas id="mandala-canvas" width="500" height="500"></canvas>
+    </section>
+
+    <!-- 模組 3：音樂舒壓 -->
+    <section id="sound" class="tab-section">
+      <h2>療癒和弦與聲景混音器</h2>
+      <p>點擊播放不同情緒和弦進行，搭配環境音放鬆緊繃神經。</p>
+      <div id="sound-controls"></div>
+    </section>
+
+    <!-- 模組 4：醫資追蹤儀表板 -->
+    <section id="dashboard" class="tab-section">
+      <h2>情緒與舒壓成效紀錄</h2>
+      <p>觀察使用舒壓小遊戲前後的壓力變化趨勢。</p>
+      <canvas id="stress-chart"></canvas>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="games.js"></script>
+</body>
+</html>
