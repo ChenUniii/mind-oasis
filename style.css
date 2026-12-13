@@ -1,40 +1,429 @@
 :root {
-  --bg: #f6f8f5;
+  --bg-outer: #ebeae4;
+  --app-bg: #faf9f5;
   --card: #ffffff;
-  --primary: #5f8d4e;
-  --text: #2c3e2d;
-  --border: #dce5d8;
+  --primary: #6b9e5b;
+  --primary-hover: #5a894b;
+  --soft-green: #eaf2e6;
+  --soft-peach: #fdf0e6;
+  --soft-blue: #eaf3f7;
+  --diary-paper: #fffdf7;
+  --diary-line: #e9e4d5;
+  --text: #354236;
+  --text-light: #758276;
+  --border: #e3e8df;
+  /* 適度圓潤可愛的圓角 */
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
 }
-* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-body { margin: 0; background: var(--bg); color: var(--text); }
-.navbar {
-  background: var(--card);
-  padding: 1rem 2rem;
-  border-bottom: 1px solid var(--border);
+
+* {
+  box-sizing: border-box;
+  font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-outer);
+  color: var(--text);
   display: flex;
-  flex-wrap: wrap;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* 📱 像真正 App 的置中主舞台 */
+.app-shell {
+  width: 100%;
+  max-width: 540px;
+  min-height: 100vh;
+  background: var(--app-bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 40px rgba(53, 66, 54, 0.08);
+}
+
+/* 頂部列 */
+.app-topbar {
+  padding: 1rem 1.4rem;
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  background: rgba(250, 249, 245, 0.9);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
-.navbar h1 { margin: 0; font-size: 1.25rem; color: var(--primary); }
-nav { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-.tab-btn {
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--primary);
+}
+
+.date-badge {
+  background: #ffffff;
   border: 1px solid var(--border);
-  background: transparent;
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  cursor: pointer;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  color: var(--text-light);
+}
+
+/* 主內容區（預留底部導覽列空間） */
+.app-content {
+  flex: 1;
+  padding: 0.5rem 1.4rem 5.5rem 1.4rem;
+}
+
+/* 頁面切換與柔和淡入動畫 */
+.page {
+  display: none;
+  animation: fadeSlideIn 0.28s ease-out;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 🌿 首頁暖心橫幅 */
+.welcome-banner {
+  background: linear-gradient(135deg, #e5f0df 0%, #f5f2e6 100%);
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  margin-bottom: 1.5rem;
+  border: 1.5px solid #dce7d5;
+}
+
+.greeting {
+  margin: 0 0 0.3rem 0;
+  font-size: 0.92rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.welcome-banner h2 {
+  margin: 0 0 0.8rem 0;
+  font-size: 1.4rem;
   color: var(--text);
 }
-.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-.container { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
-.tab-section { display: none; background: var(--card); padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
-.tab-section.active { display: block; }
-textarea { width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 10px; margin: 1rem 0; font-size: 1rem; }
-.primary-btn { background: var(--primary); color: #fff; border: none; padding: 0.7rem 1.4rem; border-radius: 10px; cursor: pointer; font-size: 1rem; }
-.secondary-btn { background: #e8efe5; color: var(--text); border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
-.controls { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
-#mandala-canvas { border: 1px solid var(--border); border-radius: 12px; background: #1e2420; display: block; margin: 0 auto; max-width: 100%; cursor: crosshair; }
-.card { margin-top: 1rem; padding: 1rem; background: #f0f5ee; border-radius: 10px; line-height: 1.6; }
+
+.quote-box {
+  margin: 0;
+  background: rgba(255, 255, 255, 0.75);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #536154;
+}
+
+.section-label {
+  font-size: 1rem;
+  color: var(--text);
+  margin: 0 0 0.9rem 0.2rem;
+}
+
+/* ✨ 首頁功能入口卡片 */
+.feature-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.feature-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(107, 158, 91, 0.12);
+  border-color: #c5d9bc;
+}
+
+.feature-emoji {
+  width: 50px;
+  height: 50px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+
+.card-diary .feature-emoji { background: var(--soft-peach); }
+.card-art .feature-emoji { background: var(--soft-green); }
+.card-sound .feature-emoji { background: var(--soft-blue); }
+
+.feature-info {
+  flex: 1;
+}
+
+.feature-info h4 {
+  margin: 0 0 0.25rem 0;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.feature-info p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-light);
+  line-height: 1.45;
+}
+
+.arrow {
+  font-size: 1.4rem;
+  color: #b0bcb1;
+  font-weight: 700;
+}
+
+/* 返回按鈕與子頁面標題 */
+.back-btn {
+  background: transparent;
+  border: none;
+  color: var(--primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 0.3rem 0;
+  margin-bottom: 0.6rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.page-header h2 {
+  margin: 0 0 0.3rem 0;
+  font-size: 1.35rem;
+}
+
+.subtitle {
+  color: var(--text-light);
+  margin: 0 0 1.2rem 0;
+  font-size: 0.92rem;
+}
+
+/* 壓力指數小方塊 */
+.stress-box {
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  padding: 1rem 1.2rem;
+  border-radius: var(--radius-md);
+  margin-bottom: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.stress-pill {
+  background: var(--soft-green);
+  color: var(--primary);
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+
+.stress-hints {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-light);
+}
+
+input[type="range"] {
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* 📔 日記本設計 */
+.diary-book {
+  background: var(--diary-paper);
+  border: 1.5px solid #e3dccb;
+  border-left: 6px solid #b5cba8;
+  border-radius: var(--radius-md);
+  padding: 1rem 1.2rem 1.2rem 1.2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  margin-bottom: 1.2rem;
+}
+
+.diary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1.5px dashed #dfd7c5;
+  font-size: 0.88rem;
+  color: #7d7463;
+  font-weight: 500;
+}
+
+.diary-book textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: vertical;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 31px,
+    var(--diary-line) 31px,
+    var(--diary-line) 32px
+  );
+  line-height: 32px;
+  font-size: 0.98rem;
+  color: #463f35;
+  padding: 0 4px;
+  margin: 0;
+}
+
+.diary-book textarea::placeholder {
+  color: #ada493;
+}
+
+/* 按鈕與控制列 */
+.primary-btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 0.85rem 1.4rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(107, 158, 91, 0.25);
+  transition: all 0.2s ease;
+}
+
+.full-btn {
+  width: 100%;
+}
+
+.primary-btn:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.secondary-btn {
+  background: var(--soft-green);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.controls {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.control-pill {
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+}
+
+#mandala-canvas {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #1e2420;
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  cursor: crosshair;
+}
+
+.card {
+  margin-top: 1.2rem;
+  padding: 1.2rem;
+  background: var(--soft-green);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  line-height: 1.7;
+}
+
 .hidden { display: none; }
+
+/* 📱 底部懸浮 App 導覽列 */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  max-width: 540px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-top: 1.5px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 0.5rem 0.4rem 0.7rem 0.4rem;
+  z-index: 20;
+}
+
+.nav-item {
+  background: transparent;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--text-light);
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+}
+
+.nav-icon {
+  font-size: 1.25rem;
+}
+
+.nav-item.active {
+  color: var(--primary);
+  background: var(--soft-green);
+  font-weight: 700;
+}
