@@ -29,6 +29,109 @@
           <p class="quote-box">「不用急著把所有事都變好，先在這裡深呼吸五分鐘也沒關係。」</p>
         </div>
 
+        <!-- 首頁雙欄情感牆：一日一鼓勵 ＋ 生活微光回顧 -->
+        <div class="home-highlights-grid">
+          <div class="daily-quote-card">
+            <div class="highlight-card-top">
+              <span class="highlight-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                <span>一日一鼓勵</span>
+              </span>
+              <button type="button" id="refresh-daily-quote-btn" class="mini-ghost-btn" title="抽取另一句鼓勵">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>換一句</span>
+              </button>
+            </div>
+
+            <blockquote id="daily-encouragement-text" class="encouragement-quote">
+              你不需要隨時都保持發光，偶爾當一顆安靜休息的星星也很好。
+            </blockquote>
+
+            <div class="encouragement-footer">
+              <span id="daily-encouragement-tag" class="encouragement-sub">給此刻正在努力的你</span>
+              <button type="button" id="copy-quote-btn" class="mini-ghost-btn">收進心裡</button>
+            </div>
+          </div>
+
+          <div class="memory-frame-card">
+            <div class="highlight-card-top">
+              <span class="highlight-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span>生活微光回顧</span>
+              </span>
+              <div id="memory-nav-btns" class="memory-controls hidden">
+                <button type="button" id="prev-memory-btn" class="mini-ghost-btn" title="上一張">‹</button>
+                <button type="button" id="next-memory-btn" class="mini-ghost-btn" title="下一張">›</button>
+              </div>
+            </div>
+
+            <div id="home-memory-display" class="home-memory-display hidden">
+              <div class="memory-photo-wrap" id="home-memory-click-area" title="點擊前往查看該天日記">
+                <img id="home-memory-img" src="" alt="生活回憶照片" />
+                <div class="memory-overlay">
+                  <span id="home-memory-date" class="memory-date-tag">2026-12-13</span>
+                  <span id="home-memory-mood" class="memory-mood-pill">平靜</span>
+                </div>
+              </div>
+              <p id="home-memory-caption" class="memory-caption">那天的心情片段...</p>
+            </div>
+
+            <div id="home-memory-empty" class="home-memory-empty">
+              <p>還沒有設定顯示在首頁的回憶照片</p>
+              <span>寫日記上傳照片時，勾選「顯示在主畫面回顧」，就能在這裡收藏專屬的快樂瞬間。</span>
+              <button type="button" class="ai-small-btn" style="margin-top: 0.75rem; font-size: 0.8rem; padding: 0.38rem 0.9rem;" onclick="navigateTo('checkin')">去日記本挑一張照片 ›</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 首頁雙欄儀式牆：每日溫柔小任務 ＋ 未來信時間膠囊 -->
+        <div class="home-highlights-grid">
+          <!-- 1. 每日溫柔小任務 -->
+          <div class="micro-tasks-card">
+            <div class="highlight-card-top">
+              <span class="highlight-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>每日溫柔小任務</span>
+              </span>
+              <button type="button" id="refresh-tasks-btn" class="mini-ghost-btn" title="換一組小任務">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>換一組</span>
+              </button>
+            </div>
+
+            <p class="task-card-hint">不用做到一百分，完成一件也是在好好照顧自己：</p>
+            <div id="daily-tasks-list" class="daily-tasks-list"></div>
+            <div id="tasks-progress-text" class="tasks-progress-footer">今日已完成 0 / 3 件微照顧</div>
+          </div>
+
+          <!-- 2. 未來信時間膠囊 -->
+          <div class="future-letter-card">
+            <div class="highlight-card-top">
+              <span class="highlight-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span>給未來的慢遞信</span>
+              </span>
+              <button type="button" id="toggle-letter-form-btn" class="ai-small-btn" style="padding: 0.28rem 0.78rem; font-size: 0.78rem;">＋ 寫一封未來信</button>
+            </div>
+
+            <!-- 寫未來信表單（點擊「＋ 寫一封未來信」展開） -->
+            <div id="future-letter-composer" class="future-composer hidden">
+              <div class="future-date-row">
+                <label for="future-unlock-date">預計拆封日期：</label>
+                <input type="date" id="future-unlock-date" />
+              </div>
+              <textarea id="future-letter-input" rows="3" placeholder="寫一段話給未來的自己吧，例如期許、安慰，或想提醒自己的事..."></textarea>
+              <div class="future-composer-actions">
+                <button type="button" id="cancel-letter-btn" class="mini-ghost-btn">取消</button>
+                <button type="button" id="seal-letter-btn" class="primary-btn" style="padding: 0.42rem 0.95rem; font-size: 0.82rem;">封存進時間膠囊</button>
+              </div>
+            </div>
+
+            <!-- 時間膠囊信件清單 -->
+            <div id="future-letters-list" class="future-letters-list"></div>
+          </div>
+        </div>
+
         <h3 class="section-label">今天想怎麼照顧自己？</h3>
         
         <div class="feature-grid">
@@ -59,19 +162,8 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
             </div>
             <div class="feature-info">
-              <h4>舒壓角落：靜心繪畫</h4>
-              <p>曼陀羅、魔法填色與星空光軌，在色彩流動中放空</p>
-            </div>
-            <span class="arrow">›</span>
-          </div>
-
-          <div class="feature-card card-sound" data-go="relax-corner" data-relax-tab="sound">
-            <div class="feature-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            </div>
-            <div class="feature-info">
-              <h4>舒壓角落：療癒聲景</h4>
-              <p>自由混音雨聲、風聲與溫暖和弦，安撫緊繃神經</p>
+              <h4>舒壓角落：繪畫、聲景與捏捏樂</h4>
+              <p>曼陀羅、雨聲和弦番茄鐘、氣泡紙與軟綿團發洩</p>
             </div>
             <span class="arrow">›</span>
           </div>
@@ -186,7 +278,13 @@
 
               <textarea id="mood-input" class="notebook-textarea" rows="8" placeholder="親愛的自己，這一天發生了什麼讓你有感覺的事嗎？隨意寫下來吧..."></textarea>
 
-              <div id="diary-photo-preview-grid" class="photo-preview-grid hidden"></div>
+              <div id="diary-photo-section" class="hidden">
+                <label class="pin-home-toggle">
+                  <input type="checkbox" id="pin-to-home-checkbox" />
+                  <span>將這篇照片顯示在首頁「生活微光回顧」相框</span>
+                </label>
+                <div id="diary-photo-preview-grid" class="photo-preview-grid"></div>
+              </div>
             </div>
           </div>
 
@@ -196,7 +294,7 @@
         </div>
       </section>
 
-      <!-- 頁面 2：精緻療癒諮詢室風「安心樹洞 AI 陪聊」 -->
+      <!-- 頁面 2：安心樹洞 AI 陪聊 -->
       <section id="chat-page" class="page">
         <div id="chat-crisis-banner" class="crisis-banner hidden" role="alert">
           <div class="crisis-header">
@@ -212,7 +310,6 @@
         </div>
 
         <div class="chat-shell-container">
-          <!-- 聊天室頂部夥伴資訊與工具列 -->
           <div class="chat-shell-header">
             <div class="companion-profile">
               <div class="companion-avatar">
@@ -236,16 +333,14 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
                 <span>新對話</span>
               </button>
-              <button type="button" class="header-chip-btn accent" onclick="navigateTo('relax-corner')" title="前往舒壓角落畫畫或聽音樂">
+              <button type="button" class="header-chip-btn accent" onclick="navigateTo('relax-corner')" title="前往舒壓角落">
                 <span>去舒壓角落 ›</span>
               </button>
             </div>
           </div>
 
-          <!-- 對話訊息流區域 -->
           <div id="ai-chat-history" class="chat-stream"></div>
 
-          <!-- 底部靈感標籤與懸浮膠囊輸入列 -->
           <div class="chat-composer-area">
             <div class="chat-starters-scroll">
               <button type="button" class="starter-chip" data-starter="最近覺得壓力好大，事情多到不知道從哪裡開始">最近壓力好大，喘不過氣</button>
@@ -263,13 +358,14 @@
         </div>
       </section>
 
-      <!-- 頁面 3：舒壓角落（靜心繪畫 ＋ 療癒聲景） -->
+      <!-- 頁面 3：舒壓角落（靜心繪畫 ＋ 療癒聲景與番茄鐘 ＋ 捏捏樂） -->
       <section id="relax-corner" class="page">
         <div class="page-header">
           <h2>舒壓角落</h2>
-          <p class="subtitle">選一種喜歡的方式放空大腦，也可以邊聽白噪音邊畫畫。</p>
+          <p class="subtitle">畫畫、聽雨聲配合番茄鐘，或是捏捏氣泡紙釋放緊繃。</p>
         </div>
 
+        <!-- 三合一子分頁切換器 -->
         <div class="relax-switcher" role="tablist">
           <button type="button" class="relax-tab active" data-relax-target="art">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
@@ -280,8 +376,13 @@
             <span>療癒聲景</span>
             <span id="sound-playing-dot" class="playing-dot hidden" title="背景聲音播放中"></span>
           </button>
+          <button type="button" class="relax-tab" data-relax-target="squishy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/></svg>
+            <span>捏捏樂</span>
+          </button>
         </div>
 
+        <!-- 子分頁 A：靜心繪畫 -->
         <div id="relax-art-panel" class="relax-panel">
           <div id="art-lobby">
             <div class="feature-grid">
@@ -364,7 +465,32 @@
           </div>
         </div>
 
+        <!-- 子分頁 B：療癒聲景混音器 ＋ 專注與放鬆番茄鐘 -->
         <div id="relax-sound-panel" class="relax-panel hidden">
+          <!-- 專注與放鬆番茄鐘卡片 -->
+          <div class="pomodoro-card card">
+            <div class="pomodoro-left">
+              <div class="highlight-pill" style="margin-bottom: 0.45rem;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>專注與放鬆番茄鐘</span>
+              </div>
+              <div id="pomo-timer-display" class="pomo-clock">25:00</div>
+              <p id="pomo-status-text" class="pomo-sub">倒數結束時，背景白噪音與和弦會自動溫柔淡出靜音。</p>
+            </div>
+
+            <div class="pomodoro-right">
+              <div class="pomo-presets">
+                <button type="button" class="pomo-preset-btn" data-pomo-mins="15" data-pomo-label="15 分鐘放空小憩">15m 小憩</button>
+                <button type="button" class="pomo-preset-btn active" data-pomo-mins="25" data-pomo-label="25 分鐘心流專注">25m 專注</button>
+                <button type="button" class="pomo-preset-btn" data-pomo-mins="45" data-pomo-label="45 分鐘深層放鬆">45m 深眠</button>
+              </div>
+              <div class="pomo-actions">
+                <button type="button" id="pomo-start-btn" class="primary-btn" style="padding: 0.52rem 1.2rem; font-size: 0.88rem;">開始計時</button>
+                <button type="button" id="pomo-reset-btn" class="secondary-btn">重設</button>
+              </div>
+            </div>
+          </div>
+
           <div class="sound-master-bar card">
             <div>
               <strong style="font-size: 0.98rem;">環境音與療癒和弦混音器</strong>
@@ -377,6 +503,50 @@
           </div>
 
           <div id="sound-controls" class="sound-mixer-grid"></div>
+        </div>
+
+        <!-- 子分頁 C：捏捏樂（療癒氣泡紙 ＋ 軟綿雲朵捏捏團） -->
+        <div id="relax-squishy-panel" class="relax-panel hidden">
+          <div class="squishy-layout">
+            <!-- 左側：軟綿雲朵捏捏團 -->
+            <div class="card squishy-toy-card">
+              <div class="highlight-card-top">
+                <span class="highlight-pill">軟綿雲朵捏捏團</span>
+                <span id="squish-count-badge" class="sound-pct-badge">已按壓 0 次</span>
+              </div>
+              <p style="margin: 0 0 1rem 0; font-size: 0.84rem; color: var(--text-light);">用力點下去揉捏它，把心裡的緊繃與煩躁通通擠出去。</p>
+              
+              <div class="squishy-stage">
+                <button type="button" id="squishy-blob-btn" class="squishy-blob" aria-label="按壓軟綿團">
+                  <span class="blob-face">
+                    <i class="blob-eye"></i>
+                    <i class="blob-mouth"></i>
+                    <i class="blob-eye"></i>
+                  </span>
+                </button>
+              </div>
+
+              <div class="blob-color-row">
+                <button type="button" class="blob-tint active" data-blob-bg="linear-gradient(145deg, #d8edd2 0%, #9fc791 100%)" style="background:#b7d9ac;" title="抹茶奶綠"></button>
+                <button type="button" class="blob-tint" data-blob-bg="linear-gradient(145deg, #fce2ce 0%, #f2b488 100%)" style="background:#f5c7a6;" title="蜜桃優格"></button>
+                <button type="button" class="blob-tint" data-blob-bg="linear-gradient(145deg, #dceef7 0%, #9ecbe3 100%)" style="background:#b8dced;" title="海鹽蘇打"></button>
+                <button type="button" class="blob-tint" data-blob-bg="linear-gradient(145deg, #ebe3f5 0%, #bfa8db 100%)" style="background:#d3c2e8;" title="芋泥牛奶"></button>
+              </div>
+            </div>
+
+            <!-- 右側：無限療癒氣泡紙 -->
+            <div class="card bubble-wrap-card">
+              <div class="highlight-card-top">
+                <span class="highlight-pill">療癒氣泡紙</span>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span id="bubble-count-badge" class="sound-pct-badge">已捏破 0 顆</span>
+                  <button type="button" id="reset-bubbles-btn" class="mini-ghost-btn">換一張新的</button>
+                </div>
+              </div>
+              <p style="margin: 0 0 0.85rem 0; font-size: 0.84rem; color: var(--text-light);">逐顆點破享受清脆聲響，全部捏完會自動換一張全新的給你。</p>
+              <div id="bubble-wrap-grid" class="bubble-wrap-grid"></div>
+            </div>
+          </div>
         </div>
       </section>
 
