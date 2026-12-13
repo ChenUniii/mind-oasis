@@ -37,6 +37,195 @@ html, body {
 }
 
 /* ==========================================
+   Firebase Authentication 登入 / 註冊畫面樣式
+   ========================================== */
+.auth-gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 2rem 1.8rem;
+  box-shadow: 0 14px 36px rgba(74, 102, 76, 0.08);
+}
+
+.auth-brand {
+  text-align: center;
+  margin-bottom: 1.4rem;
+}
+
+.auth-logo-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--soft-green);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.85rem;
+}
+
+.auth-logo-circle svg {
+  width: 26px;
+  height: 26px;
+}
+
+.auth-brand h1 {
+  margin: 0 0 0.35rem 0;
+  font-size: 1.4rem;
+  color: var(--text);
+}
+
+.auth-brand p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f3f6f1;
+  padding: 0.25rem;
+  border-radius: 999px;
+  margin-bottom: 1.2rem;
+}
+
+.auth-tab {
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 0.48rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.auth-tab.active {
+  background: #ffffff;
+  color: var(--primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.auth-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.auth-field input {
+  padding: 0.68rem 0.9rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.94rem;
+  outline: none;
+  background: #fcfdfb;
+  transition: border-color 0.18s ease;
+}
+
+.auth-field input:focus {
+  border-color: var(--primary);
+  background: #ffffff;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  padding: 0.68rem 2.5rem 0.68rem 0.9rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.94rem;
+  outline: none;
+  background: #fcfdfb;
+  transition: border-color 0.18s ease;
+}
+
+.password-input-wrap input:focus {
+  border-color: var(--primary);
+  background: #ffffff;
+}
+
+.password-input-wrap.compact {
+  width: 175px;
+}
+
+.password-input-wrap.compact input {
+  padding: 0.48rem 2.2rem 0.48rem 0.75rem;
+  font-size: 0.88rem;
+}
+
+.toggle-eye-btn {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  color: var(--text-light);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border-radius: 6px;
+}
+
+.toggle-eye-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.toggle-eye-btn:hover {
+  color: var(--primary);
+}
+
+.auth-error {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #b03a2e;
+  background: #fff5f5;
+  border: 1px solid #f2b8b5;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+}
+
+.auth-privacy-note {
+  margin: 1.1rem 0 0 0;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--text-light);
+}
+
+/* ==========================================
    版面骨架與頂部導覽
    ========================================== */
 .app-shell {
@@ -75,6 +264,12 @@ html, body {
   color: var(--primary);
 }
 
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
 .date-badge {
   background: #ffffff;
   border: 1.5px solid var(--border);
@@ -82,6 +277,31 @@ html, body {
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
   color: var(--text-light);
+}
+
+.user-pill {
+  background: var(--soft-green);
+  color: var(--primary);
+  padding: 0.32rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.logout-mini-btn {
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  color: var(--text-light);
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-mini-btn:hover {
+  border-color: #c97b4b;
+  color: #c97b4b;
 }
 
 .app-content {
@@ -118,7 +338,7 @@ html, body {
 }
 
 /* ==========================================
-   首頁：橫幅（每日鼓勵）、單一每日任務、純照片回顧
+   首頁：橫幅、到期未來信封卡、單一每日任務、純照片回顧
    ========================================== */
 .home-block-gap {
   margin-bottom: 1.35rem;
@@ -175,6 +395,90 @@ html, body {
   font-weight: 500;
   line-height: 1.62;
   color: var(--text);
+}
+
+/* 首頁到期未來信「信封方框」 */
+.home-envelope-card {
+  background: linear-gradient(135deg, #fffdf7 0%, #f8f3e6 100%);
+  border: 1.5px solid #dfd3b8;
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.35rem;
+  box-shadow: 0 6px 18px rgba(122, 102, 68, 0.06);
+}
+
+.envelope-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.envelope-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.envelope-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid #e2d6bc;
+  color: #9c7c4c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.envelope-icon-box svg {
+  width: 22px;
+  height: 22px;
+}
+
+.envelope-heading {
+  margin: 0 0 0.2rem 0;
+  font-size: 1.02rem;
+  color: #4a4135;
+}
+
+.envelope-sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #857968;
+}
+
+.envelope-letter-sheet {
+  margin-top: 0.95rem;
+  padding: 1rem 1.15rem;
+  background: #ffffff;
+  border: 1px dashed #d8ccb2;
+  border-radius: var(--radius-md);
+  animation: fadeSlideIn 0.25s ease-out;
+}
+
+.envelope-letter-text {
+  margin: 0 0 0.85rem 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #3f3a32;
+  white-space: pre-wrap;
+}
+
+.envelope-sheet-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid #f0eadc;
+}
+
+.envelope-count-hint {
+  font-size: 0.78rem;
+  color: #8c8273;
 }
 
 .memory-frame-card,
@@ -239,7 +543,6 @@ html, body {
   border-color: #bfd2b6;
 }
 
-/* 每日溫柔小任務 */
 .single-task-wrap {
   display: block;
 }
@@ -322,7 +625,6 @@ html, body {
   border-color: var(--primary);
 }
 
-/* 大型生活微光照片回顧 */
 .memory-controls {
   display: flex;
   gap: 0.4rem;
@@ -400,7 +702,6 @@ html, body {
   line-height: 1.55;
 }
 
-/* 首頁快捷入口卡片 */
 .section-label {
   font-size: 1.05rem;
   margin: 0.3rem 0 0.95rem 0.2rem;
@@ -595,7 +896,7 @@ html, body {
 }
 
 /* ==========================================
-   TheDayBefore 風格故事月曆 & 兩段式日記
+   故事月曆 & 兩段式日記
    ========================================== */
 .calendar-card {
   margin-top: 0;
@@ -884,9 +1185,6 @@ html, body {
   border-radius: 999px;
 }
 
-/* ==========================================
-   心情指數滑桿、多選標籤與線圈日記本
-   ========================================== */
 .stress-box {
   background: #ffffff;
   border: 1.5px solid var(--border);
@@ -1228,7 +1526,7 @@ input[type="range"] {
 }
 
 /* ==========================================
-   足跡分頁：趨勢圖統計與個人設定（密碼鎖／未來信／珍藏櫃）
+   足跡分頁：趨勢圖統計與個人設定（密碼鎖／未來信郵筒／珍藏櫃）
    ========================================== */
 .top-tags-summary {
   display: flex;
@@ -1264,17 +1562,43 @@ input[type="range"] {
   flex-wrap: wrap;
 }
 
-.pin-setting-row input {
-  width: 170px;
-  padding: 0.48rem 0.85rem;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: 0.92rem;
-  outline: none;
+.mailbox-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  background: #faf6eb;
+  border: 1.5px solid #dfd3b8;
+  color: #7d643e;
+  border-radius: 999px;
+  padding: 0.32rem 0.82rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
 }
 
-.pin-setting-row input:focus {
-  border-color: var(--primary);
+.mailbox-pill-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mailbox-pill-btn:hover,
+.mailbox-pill-btn.active {
+  background: #8c6d46;
+  border-color: #8c6d46;
+  color: #ffffff;
+}
+
+.mailbox-subbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px dashed #e2d9c5;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #7d643e;
 }
 
 .future-composer {
@@ -1419,7 +1743,7 @@ input[type="range"] {
 }
 
 /* ==========================================
-   精緻療癒諮詢室風「安心樹洞 AI 陪聊」
+   安心樹洞 AI 陪聊
    ========================================== */
 .chat-shell-container {
   max-width: 820px;

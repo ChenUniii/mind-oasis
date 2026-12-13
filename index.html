@@ -10,20 +10,84 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- 頂部極簡 App 標題列 -->
+  <!-- ==========================================
+       Firebase Authentication 登入 / 註冊畫面
+       ========================================== -->
+  <div id="auth-gate-screen" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </div>
+        <h1>MindOasis 心靈綠洲</h1>
+        <p>登入你的專屬靜心空間，雲端同步日記、慢遞信與情緒足跡</p>
+      </div>
+
+      <div class="auth-mode-tabs">
+        <button type="button" id="tab-login-mode" class="auth-tab active">登入帳號</button>
+        <button type="button" id="tab-register-mode" class="auth-tab">註冊新空間</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div id="auth-name-field" class="auth-field hidden">
+          <label for="auth-display-name">希望我們怎麼稱呼你</label>
+          <input type="text" id="auth-display-name" maxlength="20" placeholder="例如：周杰倫、Jay" />
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-email">電子郵件 Email</label>
+          <input type="email" id="auth-email" required placeholder="name@example.com" autocomplete="email" />
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-password">密碼（至少 6 位字元）</label>
+          <div class="password-input-wrap">
+            <input type="password" id="auth-password" required minlength="6" placeholder="請輸入密碼" autocomplete="current-password" />
+            <button type="button" class="toggle-eye-btn" data-eye-target="auth-password" title="顯示或隱藏密碼" aria-label="切換密碼顯示">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="auth-confirm-field" class="auth-field hidden">
+          <label for="auth-password-confirm">再次確認密碼</label>
+          <div class="password-input-wrap">
+            <input type="password" id="auth-password-confirm" minlength="6" placeholder="請再輸入一次相同密碼" autocomplete="new-password" />
+            <button type="button" class="toggle-eye-btn" data-eye-target="auth-password-confirm" title="顯示或隱藏密碼" aria-label="切換確認密碼顯示">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="auth-error-msg" class="auth-error hidden"></p>
+
+        <button type="submit" id="auth-submit-btn" class="primary-btn" style="width: 100%; margin-top: 0.4rem;">進入心靈綠洲</button>
+      </form>
+
+      <p class="auth-privacy-note">資料透過 Google Firebase 加密雲端同步，僅限本人帳號存取。</p>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       主應用程式外殼（登入後顯示）
+       ========================================== -->
+  <div id="main-app-shell" class="app-shell hidden">
     <header class="app-topbar">
       <div class="brand">
         <svg class="brand-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
         <span class="brand-name">MindOasis</span>
       </div>
-      <span class="date-badge" id="today-date">今日</span>
+      <div class="topbar-right">
+        <span class="date-badge" id="today-date">今日</span>
+        <span class="user-pill" id="user-name-badge">旅人</span>
+        <button type="button" id="logout-btn" class="logout-mini-btn" title="登出帳號">登出</button>
+      </div>
     </header>
 
     <main class="app-content">
       <!-- 頁面 0：暖心首頁 -->
       <section id="home" class="page active">
-        <!-- 1. 頂部暖心橫幅（一日一鼓勵 ＋ 收藏與換一句） -->
+        <!-- 1. 頂部暖心橫幅（一日一鼓勵） -->
         <div class="welcome-banner">
           <div class="banner-top-row">
             <p class="greeting" id="greeting-text">嗨，今天過得還好嗎？</p>
@@ -45,7 +109,31 @@
           </div>
         </div>
 
-        <!-- 2. 每日溫柔小任務（一日一個任務 ＋ 可隨時換任務） -->
+        <!-- 2. 到期未來信提醒信封方框（平時隱藏，有到期未拆信件時自動出現） -->
+        <div id="home-future-letter-box" class="home-envelope-card home-block-gap hidden">
+          <div class="envelope-header-row">
+            <div class="envelope-title-group">
+              <div class="envelope-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </div>
+              <div>
+                <h4 class="envelope-heading">你有一封來自過去的信</h4>
+                <p id="home-envelope-meta" class="envelope-sub">寫於 2026-12-07，準時在今天為你送達</p>
+              </div>
+            </div>
+            <button type="button" id="home-open-envelope-btn" class="primary-btn" style="padding: 0.48rem 1.05rem; font-size: 0.84rem;">拆開信件</button>
+          </div>
+
+          <div id="home-envelope-letter-body" class="envelope-letter-sheet hidden">
+            <p id="home-envelope-content" class="envelope-letter-text"></p>
+            <div class="envelope-sheet-footer">
+              <span id="home-envelope-count-hint" class="envelope-count-hint">已自動保存於「足跡 → 歷史信件」郵筒</span>
+              <button type="button" id="home-archive-envelope-btn" class="secondary-btn" style="font-size: 0.8rem; padding: 0.32rem 0.85rem;">讀完了，收進郵筒</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 每日溫柔小任務 -->
         <div class="micro-tasks-card home-block-gap">
           <div class="highlight-card-top">
             <span class="highlight-pill">
@@ -61,7 +149,7 @@
           <div id="daily-tasks-list" class="single-task-wrap"></div>
         </div>
 
-        <!-- 3. 大型生活微光照片回顧（純粹展示照片，不顯示日記文字內容） -->
+        <!-- 4. 大型生活微光照片回顧（純展示照片） -->
         <div class="memory-frame-card large-memory-card home-block-gap">
           <div class="highlight-card-top">
             <span class="highlight-pill">
@@ -91,7 +179,7 @@
           </div>
         </div>
 
-        <!-- 4. 今天想做什麼嗎 -->
+        <!-- 5. 今天想做什麼嗎 -->
         <h3 class="section-label">今天想做什麼嗎</h3>
         
         <div class="feature-grid">
@@ -130,7 +218,7 @@
         </div>
       </section>
 
-      <!-- 頁面 1：情緒日記（含日記密碼鎖遮罩） -->
+      <!-- 頁面 1：情緒日記 -->
       <section id="checkin" class="page">
         <div id="diary-lock-screen" class="diary-lock-card card hidden">
           <div class="lock-icon-circle">
@@ -183,7 +271,6 @@
               <span id="editor-mode-title" class="stage-title">新增日記</span>
             </div>
 
-            <!-- 改為「今日心情指數」 -->
             <div class="stress-box">
               <div class="stress-top">
                 <span>今日心情指數</span>
@@ -235,7 +322,6 @@
               </div>
 
               <div class="notebook-paper">
-                <!-- 已移除「安心樹洞」標籤 -->
                 <div class="notebook-header">
                   <span id="diary-date-label" class="notebook-date">2026-12-13</span>
                   <label class="photo-upload-btn" title="最多可放 10 張照片">
@@ -357,7 +443,6 @@
           </button>
         </div>
 
-        <!-- 子分頁 A：靜心繪畫 -->
         <div id="relax-art-panel" class="relax-panel">
           <div id="art-lobby">
             <div class="feature-grid">
@@ -440,7 +525,6 @@
           </div>
         </div>
 
-        <!-- 子分頁 B：療癒聲景混音器 -->
         <div id="relax-sound-panel" class="relax-panel hidden">
           <div class="sound-master-bar card">
             <div>
@@ -456,7 +540,6 @@
           <div id="sound-controls" class="sound-mixer-grid"></div>
         </div>
 
-        <!-- 子分頁 C：冥想番茄鐘 -->
         <div id="relax-pomodoro-panel" class="relax-panel hidden">
           <div class="pomodoro-standalone-card card">
             <div class="pomo-mode-pills">
@@ -487,7 +570,6 @@
           </div>
         </div>
 
-        <!-- 子分頁 D：捏捏樂 -->
         <div id="relax-squishy-panel" class="relax-panel hidden">
           <div id="squishy-lobby">
             <div class="feature-grid">
@@ -618,7 +700,6 @@
           <p class="subtitle">回顧心情指數變化曲線，並管理你的私密日記密碼、未來慢遞信與珍藏紀錄。</p>
         </div>
 
-        <!-- 1. 心情指數趨勢圖與統計摘要 -->
         <div class="card" style="margin-top: 0; margin-bottom: 1.35rem;">
           <div class="highlight-card-top">
             <span class="highlight-pill">近期心情指數趨勢</span>
@@ -628,11 +709,10 @@
           <div id="top-mood-tags-bar" class="top-tags-summary"></div>
         </div>
 
-        <!-- 2. 個人空間與隱私設定 -->
         <h3 class="section-label">個人空間與設定</h3>
 
         <div class="settings-stack">
-          <!-- 設定 A：日記密碼保護 -->
+          <!-- 設定 A：日記隱私密碼鎖 -->
           <div class="card setting-panel-card">
             <div class="highlight-card-top">
               <span class="highlight-pill">
@@ -643,20 +723,37 @@
             </div>
             <p class="toy-desc">設定 4 位數數字密碼後，每次進入「日記」分頁都需要輸入密碼解鎖。</p>
             <div class="pin-setting-row">
-              <input type="password" id="new-diary-pin-input" maxlength="4" inputmode="numeric" placeholder="輸入 4 位數字密碼" />
-              <button type="button" id="save-diary-pin-btn" class="primary-btn" style="padding: 0.5rem 1.05rem; font-size: 0.85rem;">儲存密碼</button>
+              <div class="password-input-wrap compact">
+                <input type="password" id="new-diary-pin-input" maxlength="4" inputmode="numeric" placeholder="輸入 4 位數字密碼" />
+                <button type="button" class="toggle-eye-btn" data-eye-target="new-diary-pin-input" title="顯示或隱藏密碼">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <div class="password-input-wrap compact">
+                <input type="password" id="confirm-diary-pin-input" maxlength="4" inputmode="numeric" placeholder="再次確認 4 位密碼" />
+                <button type="button" class="toggle-eye-btn" data-eye-target="confirm-diary-pin-input" title="顯示或隱藏密碼">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <button type="button" id="save-diary-pin-btn" class="primary-btn" style="padding: 0.52rem 1.05rem; font-size: 0.85rem;">儲存密碼</button>
               <button type="button" id="remove-diary-pin-btn" class="secondary-btn hidden">移除密碼</button>
             </div>
           </div>
 
-          <!-- 設定 B：給未來的慢遞信 -->
+          <!-- 設定 B：給未來的慢遞信（含「歷史信件」郵筒視圖） -->
           <div class="card setting-panel-card">
             <div class="highlight-card-top">
               <span class="highlight-pill">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                 <span>給未來的慢遞信</span>
               </span>
-              <button type="button" id="toggle-letter-form-btn" class="ai-small-btn" style="padding: 0.32rem 0.85rem; font-size: 0.8rem;">＋ 寫一封未來信</button>
+              <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                <button type="button" id="toggle-history-mailbox-btn" class="mailbox-pill-btn" title="查看已過收信時間的歷史信件">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                  <span id="history-mailbox-label">歷史信件 (0)</span>
+                </button>
+                <button type="button" id="toggle-letter-form-btn" class="ai-small-btn" style="padding: 0.32rem 0.85rem; font-size: 0.8rem;">＋ 寫一封未來信</button>
+              </div>
             </div>
 
             <div id="future-letter-composer" class="future-composer hidden">
@@ -671,10 +768,20 @@
               </div>
             </div>
 
-            <div id="future-letters-list" class="future-letters-list"></div>
+            <div id="future-pending-view">
+              <div id="future-letters-list" class="future-letters-list"></div>
+            </div>
+
+            <div id="future-history-mailbox-view" class="hidden">
+              <div class="mailbox-subbar">
+                <span>已過收信時間的歷史信件郵筒</span>
+                <button type="button" id="back-to-pending-letters-btn" class="mini-ghost-btn">‹ 返回待寄出清單</button>
+              </div>
+              <div id="history-letters-list" class="future-letters-list"></div>
+            </div>
           </div>
 
-          <!-- 設定 C：我的珍藏櫃（收藏的日記 ＋ 收藏的每日鼓勵） -->
+          <!-- 設定 C：我的珍藏櫃 -->
           <div class="card setting-panel-card">
             <div class="highlight-card-top">
               <span class="highlight-pill">
@@ -719,7 +826,7 @@
     </nav>
   </div>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
